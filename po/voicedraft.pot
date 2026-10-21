@@ -1,0 +1,1707 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: VoiceDraft\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: voicedraft/__main__.py:32
+msgid "Error: the file is larger than 25 MB."
+msgstr ""
+
+#: voicedraft/__main__.py:63
+msgid "Dictation cancelled by the spoken command. No text delivered."
+msgstr ""
+
+#: voicedraft/__main__.py:66 voicedraft/__main__.py:108
+#, python-brace-format
+msgid "Error: {message}"
+msgstr ""
+
+#: voicedraft/__main__.py:69
+msgid "Error: could not read the WAV file."
+msgstr ""
+
+#: voicedraft/__main__.py:84
+#, python-brace-format
+msgid "{count} entry exported with private permissions."
+msgid_plural "{count} entries exported with private permissions."
+msgstr[0] ""
+msgstr[1] ""
+
+#: voicedraft/__main__.py:88
+#, python-brace-format
+msgid "{count} entry added to the history."
+msgid_plural "{count} entries added to the history."
+msgstr[0] ""
+msgstr[1] ""
+
+#: voicedraft/__main__.py:101
+#, python-brace-format
+msgid "Transcription saved as history entry {ident}."
+msgstr ""
+
+#: voicedraft/__main__.py:105
+msgid "Transcription cancelled. Nothing was added."
+msgstr ""
+
+#: voicedraft/__main__.py:111
+msgid "Could not finish. Check the file, the permissions and the connection."
+msgstr ""
+
+#: voicedraft/__main__.py:153
+msgid "VoiceDraft needs the system Python with GTK 4, libadwaita and GStreamer. Start it from the installed launcher."
+msgstr ""
+
+#: voicedraft/audio.py:57
+msgid "The chosen microphone is not available. Pick another one in Settings."
+msgstr ""
+
+#: voicedraft/audio.py:72
+msgid "A GStreamer recording component is missing."
+msgstr ""
+
+#: voicedraft/audio.py:77
+msgid "Could not connect the microphone to the recorder."
+msgstr ""
+
+#: voicedraft/audio.py:83
+msgid "Could not start the microphone."
+msgstr ""
+
+#: voicedraft/audio.py:102
+msgid "Could not read the microphone. Check the audio input in Settings."
+msgstr ""
+
+#: voicedraft/audio.py:198
+msgid "The microphone is not picking anything up. Check the input in Settings."
+msgstr ""
+
+#: voicedraft/audio.py:199
+msgid "The audio is clipping: move a little away from the microphone."
+msgstr ""
+
+#: voicedraft/audio.py:200
+msgid "The audio is very quiet: move closer to the microphone."
+msgstr ""
+
+#: voicedraft/credentials.py:60 voicedraft/credentials.py:71 voicedraft/credentials.py:77
+msgid "The keyring is locked or unavailable."
+msgstr ""
+
+#: voicedraft/credentials.py:63
+msgid "speech-to-text API key"
+msgstr ""
+
+#: voicedraft/credentials.py:63
+msgid "text revision API key"
+msgstr ""
+
+#: voicedraft/credentials.py:67
+msgid "The keyring did not accept the key."
+msgstr ""
+
+#: voicedraft/credentials.py:87
+msgid "No keyring is available. Set the key with an environment variable instead."
+msgstr ""
+
+#: voicedraft/exchange.py:33 voicedraft/exchange.py:99
+msgid "Choose a .md or .csv file."
+msgstr ""
+
+#: voicedraft/exchange.py:57
+msgid "The copy does not have all the fields of a VoiceDraft entry."
+msgstr ""
+
+#: voicedraft/exchange.py:64 voicedraft/exchange.py:66
+msgid "Invalid timing in the copy."
+msgstr ""
+
+#: voicedraft/exchange.py:69
+msgid "Invalid text in the copy."
+msgstr ""
+
+#: voicedraft/exchange.py:79
+msgid "The copy is larger than 64 MB. Import it in parts."
+msgstr ""
+
+#: voicedraft/exchange.py:84
+msgid "Choose a CSV file exported by VoiceDraft."
+msgstr ""
+
+#: voicedraft/exchange.py:88
+msgid "Unknown copy version."
+msgstr ""
+
+#: voicedraft/exchange.py:96
+msgid "Choose a Markdown file exported by VoiceDraft."
+msgstr ""
+
+#: voicedraft/history.py:159
+msgid "Write the correction before saving."
+msgstr ""
+
+#: voicedraft/history.py:164 voicedraft/history.py:199
+msgid "This entry is no longer in the history."
+msgstr ""
+
+#: voicedraft/history.py:195
+msgid "The transcript is empty."
+msgstr ""
+
+#: voicedraft/languages.py:14
+msgid "English"
+msgstr ""
+
+#: voicedraft/languages.py:14
+msgid "Portuguese"
+msgstr ""
+
+#: voicedraft/languages.py:14
+msgid "Spanish"
+msgstr ""
+
+#: voicedraft/languages.py:14
+msgid "French"
+msgstr ""
+
+#: voicedraft/languages.py:15
+msgid "German"
+msgstr ""
+
+#: voicedraft/languages.py:15
+msgid "Italian"
+msgstr ""
+
+#: voicedraft/languages.py:15
+msgid "Latin"
+msgstr ""
+
+#: voicedraft/media.py:25 voicedraft/service.py:824
+msgid "Choose an audio or video file (MP4, MKV, WebM, WAV, MP3, M4A, OGG or FLAC)."
+msgstr ""
+
+#: voicedraft/media.py:35
+msgid "A GStreamer component needed to open the file is missing."
+msgstr ""
+
+#: voicedraft/media.py:45
+msgid "Could not prepare the audio of the file."
+msgstr ""
+
+#: voicedraft/media.py:74
+msgid "Could not open the audio track."
+msgstr ""
+
+#: voicedraft/media.py:81 voicedraft/media.py:100
+msgid "The file has no usable audio track."
+msgstr ""
+
+#: voicedraft/media.py:83
+msgid "Could not decode the file. Check the format and the installed codecs."
+msgstr ""
+
+#: voicedraft/media.py:126
+#, python-brace-format
+msgid "Part {number}"
+msgstr ""
+
+#: voicedraft/media.py:133
+#, python-brace-format
+msgid "Part {number}: revision pending; the transcript was kept."
+msgstr ""
+
+#: voicedraft/media.py:140
+msgid "No audio was found to transcribe."
+msgstr ""
+
+#: voicedraft/modes.py:11 extension/voicedraft@voicedraft.github.io/extension.js:45
+msgid "Revised text"
+msgstr ""
+
+#: voicedraft/modes.py:11 extension/voicedraft@voicedraft.github.io/extension.js:45
+msgid "Literal dictation"
+msgstr ""
+
+#: voicedraft/modes.py:11 extension/voicedraft@voicedraft.github.io/extension.js:46
+msgid "Message"
+msgstr ""
+
+#: voicedraft/modes.py:12 extension/voicedraft@voicedraft.github.io/extension.js:46
+msgid "Email"
+msgstr ""
+
+#: voicedraft/modes.py:12 extension/voicedraft@voicedraft.github.io/extension.js:46
+msgid "AI instruction"
+msgstr ""
+
+#: voicedraft/modes.py:12 extension/voicedraft@voicedraft.github.io/extension.js:47
+msgid "Talk outline"
+msgstr ""
+
+#: voicedraft/modes.py:13 extension/voicedraft@voicedraft.github.io/extension.js:47
+msgid "Video script"
+msgstr ""
+
+#: voicedraft/modes.py:15
+msgid "Clean prose with punctuation and paragraphs."
+msgstr ""
+
+#: voicedraft/modes.py:16
+msgid "Your words in your order; only punctuation and spelling."
+msgstr ""
+
+#: voicedraft/modes.py:17
+msgid "Short chat messages, without added formalities."
+msgstr ""
+
+#: voicedraft/modes.py:18
+msgid "Clear paragraphs. Greeting and sign-off only when dictated."
+msgstr ""
+
+#: voicedraft/modes.py:19
+msgid "Requirements organized for an AI assistant, never answered."
+msgstr ""
+
+#: voicedraft/modes.py:20
+msgid "“New point” and “quotation” become structure; nothing is invented."
+msgstr ""
+
+#: voicedraft/modes.py:21
+msgid "“New scene”, “hard cut” and “on screen” become structure, in spoken order."
+msgstr ""
+
+#: voicedraft/modes.py:24 extension/voicedraft@voicedraft.github.io/extension.js:377
+msgid "Question"
+msgstr ""
+
+#: voicedraft/modes.py:24
+msgid "Translation"
+msgstr ""
+
+#: voicedraft/modes.py:24
+msgid "Note"
+msgstr ""
+
+#: voicedraft/modes.py:25 voicedraft/window.py:414
+msgid "Edit"
+msgstr ""
+
+#: voicedraft/modes.py:25 extension/voicedraft@voicedraft.github.io/extension.js:379
+msgid "Draft"
+msgstr ""
+
+#: voicedraft/modes.py:25
+msgid "File"
+msgstr ""
+
+#: voicedraft/notes.py:21
+msgid "The note is empty."
+msgstr ""
+
+#: voicedraft/notes.py:37
+msgid "The destination is not a regular note file."
+msgstr ""
+
+#: voicedraft/notes.py:73
+msgid "No notes folder is configured. The text stayed in the history."
+msgstr ""
+
+#: voicedraft/notes.py:76
+msgid "That folder is not in the allowed list in Settings. The note stayed in the history."
+msgstr ""
+
+#: voicedraft/notes.py:79
+msgid "The configured notes folder is not available."
+msgstr ""
+
+#: voicedraft/notes.py:82
+msgid "The notes subfolder cannot be a link."
+msgstr ""
+
+#: voicedraft/pipeline.py:222
+msgid "The model did not keep a formatting command. Your transcript is in the history."
+msgstr ""
+
+#: voicedraft/providers/__init__.py:53
+msgid "No speech service is configured. Open Settings → Service."
+msgstr ""
+
+#: voicedraft/providers/__init__.py:57
+msgid "This needs a text revision service. Turn it on in Settings → Service."
+msgstr ""
+
+#: voicedraft/providers/openai_compat.py:48
+msgid "The service rejected the request (HTTP 400). Check the model name."
+msgstr ""
+
+#: voicedraft/providers/openai_compat.py:49
+msgid "The service rejected the API key. Check it in Settings → Service."
+msgstr ""
+
+#: voicedraft/providers/openai_compat.py:50
+msgid "The service refused this request. Check the account's permissions."
+msgstr ""
+
+#: voicedraft/providers/openai_compat.py:51
+msgid "Endpoint or model not found. Check the server URL and the model name."
+msgstr ""
+
+#: voicedraft/providers/openai_compat.py:52 voicedraft/providers/openai_compat.py:167
+msgid "The audio is too large for the service."
+msgstr ""
+
+#: voicedraft/providers/openai_compat.py:53
+msgid "Rate limit or quota reached. Wait a moment and try again."
+msgstr ""
+
+#: voicedraft/providers/openai_compat.py:54
+#, python-brace-format
+msgid "The service returned an error (HTTP {status}). Try again."
+msgstr ""
+
+#: voicedraft/providers/openai_compat.py:60
+msgid "Use an https:// server URL (http:// is accepted only for this computer)."
+msgstr ""
+
+#: voicedraft/providers/openai_compat.py:74
+msgid "The API key could not be read."
+msgstr ""
+
+#: voicedraft/providers/openai_compat.py:94
+msgid "Could not reach the service. Check the connection and the server URL."
+msgstr ""
+
+#: voicedraft/providers/openai_compat.py:96
+msgid "The service returned an invalid response."
+msgstr ""
+
+#: voicedraft/providers/openai_compat.py:103
+msgid "The service did not list any models."
+msgstr ""
+
+#: voicedraft/providers/openai_compat.py:165
+msgid "The audio is empty."
+msgstr ""
+
+#: voicedraft/providers/openai_compat.py:172
+msgid "No speech was found in this audio. Check the microphone and try again."
+msgstr ""
+
+#: voicedraft/providers/openai_compat.py:213
+msgid "The model reached its length limit. Your transcript was kept."
+msgstr ""
+
+#: voicedraft/providers/openai_compat.py:219
+msgid "The model returned no text. Your transcript was kept."
+msgstr ""
+
+#: voicedraft/providers/openai_compat.py:246
+msgid "The answer did not come in a safe format. The selection was kept."
+msgstr ""
+
+#: voicedraft/rescue.py:23
+msgid "Failed"
+msgstr ""
+
+#: voicedraft/rescue.py:23
+msgid "Cancelled"
+msgstr ""
+
+#: voicedraft/rescue.py:23
+msgid "Cancelled by voice"
+msgstr ""
+
+#: voicedraft/service.py:333
+msgid "Dictation in progress"
+msgstr ""
+
+#: voicedraft/service.py:395
+msgid "Reply with context is off in Settings: plain dictation."
+msgstr ""
+
+#: voicedraft/service.py:461
+msgid "The dictation was too short. Speak a little longer and try again."
+msgstr ""
+
+#: voicedraft/service.py:655
+msgid "Could not finish the dictation. Try again."
+msgstr ""
+
+#: voicedraft/service.py:682
+msgid "Could not add the note. The text is in the history."
+msgstr ""
+
+#: voicedraft/service.py:695
+msgid "Could not save the dictation in the history. Check the free disk space."
+msgstr ""
+
+#: voicedraft/service.py:711
+msgid "Recovered: the entry is in the history"
+msgstr ""
+
+#: voicedraft/service.py:718
+msgid "Added to your notes"
+msgstr ""
+
+#: voicedraft/service.py:724
+msgid "Saved to history"
+msgstr ""
+
+#: voicedraft/service.py:806
+msgid "Could not apply the history retention. Check the free disk space."
+msgstr ""
+
+#: voicedraft/service.py:817
+msgid "Finish or cancel the current work first."
+msgstr ""
+
+#: voicedraft/service.py:871
+msgid "Could not transcribe the file. Check the format and the connection, then try again."
+msgstr ""
+
+#: voicedraft/settings.py:26
+msgid "The settings schema is not compiled. Run ./install.sh or scripts/compile_schemas.sh."
+msgstr ""
+
+#: voicedraft/watcher.py:11
+msgid "Off · no device opened"
+msgstr ""
+
+#: voicedraft/watcher.py:11
+msgid "Waiting for the GNOME Shell extension"
+msgstr ""
+
+#: voicedraft/watcher.py:12
+msgid "Paused · no device opened"
+msgstr ""
+
+#: voicedraft/watcher.py:12
+msgid "Starting…"
+msgstr ""
+
+#: voicedraft/watcher.py:13
+msgid "Active"
+msgstr ""
+
+#: voicedraft/watcher.py:13
+msgid "Waiting for a keyboard"
+msgstr ""
+
+#: voicedraft/watcher.py:14
+msgid "No read access to input devices"
+msgstr ""
+
+#: voicedraft/watcher.py:15
+msgid "Interrupted · trying again"
+msgstr ""
+
+#: voicedraft/window.py:23 voicedraft/window.py:235
+msgid "Dictate"
+msgstr ""
+
+#: voicedraft/window.py:23
+msgid "Start and finish a dictation in any app."
+msgstr ""
+
+#: voicedraft/window.py:24
+msgid "Ask"
+msgstr ""
+
+#: voicedraft/window.py:24
+msgid "Ask a question; the answer appears in a card."
+msgstr ""
+
+#: voicedraft/window.py:25
+msgid "Translate"
+msgstr ""
+
+#: voicedraft/window.py:25
+msgid "Dictate and paste the translation."
+msgstr ""
+
+#: voicedraft/window.py:26
+msgid "Edit selection or write"
+msgstr ""
+
+#: voicedraft/window.py:26
+msgid "With a selection: “make it shorter”. Without: “write a…”."
+msgstr ""
+
+#: voicedraft/window.py:27 extension/voicedraft@voicedraft.github.io/extension.js:380
+msgid "Reply with context"
+msgstr ""
+
+#: voicedraft/window.py:27
+msgid "Only when the option is on under Privacy."
+msgstr ""
+
+#: voicedraft/window.py:28
+msgid "Revert to transcript"
+msgstr ""
+
+#: voicedraft/window.py:28
+msgid "Up to 10 s after a paste."
+msgstr ""
+
+#: voicedraft/window.py:29
+msgid "Paste last dictation"
+msgstr ""
+
+#: voicedraft/window.py:29
+msgid "Pastes the last result again."
+msgstr ""
+
+#: voicedraft/window.py:31
+msgid "Ready"
+msgstr ""
+
+#: voicedraft/window.py:31 extension/voicedraft@voicedraft.github.io/extension.js:92 extension/voicedraft@voicedraft.github.io/extension.js:517 extension/voicedraft@voicedraft.github.io/extension.js:627
+msgid "Listening…"
+msgstr ""
+
+#: voicedraft/window.py:31
+msgid "Transcribing…"
+msgstr ""
+
+#: voicedraft/window.py:32
+msgid "Revising…"
+msgstr ""
+
+#: voicedraft/window.py:32 extension/voicedraft@voicedraft.github.io/extension.js:517
+msgid "Done"
+msgstr ""
+
+#: voicedraft/window.py:32 extension/voicedraft@voicedraft.github.io/extension.js:518
+msgid "Something went wrong"
+msgstr ""
+
+#: voicedraft/window.py:33
+msgid "Opening the file…"
+msgstr ""
+
+#: voicedraft/window.py:33
+msgid "Transcribing"
+msgstr ""
+
+#: voicedraft/window.py:33
+msgid "Revising"
+msgstr ""
+
+#: voicedraft/window.py:34
+msgid "Part kept in memory"
+msgstr ""
+
+#: voicedraft/window.py:34
+msgid "Transcription saved to history"
+msgstr ""
+
+#: voicedraft/window.py:35
+msgid "Transcription cancelled"
+msgstr ""
+
+#: voicedraft/window.py:35
+msgid "Could not finish"
+msgstr ""
+
+#: voicedraft/window.py:36 voicedraft/window.py:1015 extension/voicedraft@voicedraft.github.io/extension.js:45
+msgid "Automatic"
+msgstr ""
+
+#: voicedraft/window.py:36
+msgid "Keywords field (gpt-transcribe)"
+msgstr ""
+
+#: voicedraft/window.py:37
+msgid "Prompt field (Whisper and compatible servers)"
+msgstr ""
+
+#: voicedraft/window.py:37
+msgid "Don't send hints"
+msgstr ""
+
+#: voicedraft/window.py:91
+#, python-brace-format
+msgid "{value:.1f} s"
+msgstr ""
+
+#: voicedraft/window.py:119
+msgid "No speech service is set up yet."
+msgstr ""
+
+#: voicedraft/window.py:119
+msgid "Set Up"
+msgstr ""
+
+#: voicedraft/window.py:130
+msgid "Dictation"
+msgstr ""
+
+#: voicedraft/window.py:132
+msgid "History"
+msgstr ""
+
+#: voicedraft/window.py:133 voicedraft/window.py:572 voicedraft/window.py:578
+msgid "Vocabulary"
+msgstr ""
+
+#: voicedraft/window.py:135
+msgid "Settings"
+msgstr ""
+
+#: voicedraft/window.py:149
+msgid "Transcribe a File…"
+msgstr ""
+
+#: voicedraft/window.py:150
+msgid "Export History…"
+msgstr ""
+
+#: voicedraft/window.py:151
+msgid "Import History…"
+msgstr ""
+
+#: voicedraft/window.py:154
+msgid "About VoiceDraft"
+msgstr ""
+
+#: voicedraft/window.py:157
+msgid "Main Menu"
+msgstr ""
+
+#: voicedraft/window.py:169
+msgid "VoiceDraft contributors"
+msgstr ""
+
+#: voicedraft/window.py:170
+msgid "Voice dictation for GNOME with a speech service you choose."
+msgstr ""
+
+#: voicedraft/window.py:172
+msgid "The license has not been chosen yet. See LICENSE-DECISION.md in the source code."
+msgstr ""
+
+#: voicedraft/window.py:174
+msgid "Derived from"
+msgstr ""
+
+#: voicedraft/window.py:197
+msgid "Copied to the clipboard."
+msgstr ""
+
+#: voicedraft/window.py:203
+msgid "Set up a speech service"
+msgstr ""
+
+#: voicedraft/window.py:204
+msgid "VoiceDraft sends your recorded audio to a speech-to-text service you choose. Nothing is sent until you set one up."
+msgstr ""
+
+#: voicedraft/window.py:207
+msgid "Open Settings"
+msgstr ""
+
+#: voicedraft/window.py:222
+msgid "Voice level"
+msgstr ""
+
+#: voicedraft/window.py:227 voicedraft/window.py:289 voicedraft/window.py:394 voicedraft/window.py:470 voicedraft/window.py:521 voicedraft/window.py:858 voicedraft/window.py:919 voicedraft/window.py:1212
+msgid "Cancel"
+msgstr ""
+
+#: voicedraft/window.py:231
+msgid "Shortcut:"
+msgstr ""
+
+#: voicedraft/window.py:232
+msgid "not set"
+msgstr ""
+
+#: voicedraft/window.py:234 voicedraft/window.py:1244
+msgid "Choose…"
+msgstr ""
+
+#: voicedraft/window.py:240
+msgid "Dismiss"
+msgstr ""
+
+#: voicedraft/window.py:245
+msgid "Last Result"
+msgstr ""
+
+#: voicedraft/window.py:247 voicedraft/window.py:378 extension/voicedraft@voicedraft.github.io/extension.js:437
+msgid "Copy"
+msgstr ""
+
+#: voicedraft/window.py:261
+msgid "GNOME Shell extension"
+msgstr ""
+
+#: voicedraft/window.py:261 voicedraft/window.py:697
+msgid "Checking…"
+msgstr ""
+
+#: voicedraft/window.py:278
+msgid "Search text or app"
+msgstr ""
+
+#: voicedraft/window.py:281
+msgid "All"
+msgstr ""
+
+#: voicedraft/window.py:281
+msgid "Dictations"
+msgstr ""
+
+#: voicedraft/window.py:281
+msgid "Questions"
+msgstr ""
+
+#: voicedraft/window.py:282
+msgid "Filter"
+msgstr ""
+
+#: voicedraft/window.py:287
+msgid "Transcribing a File"
+msgstr ""
+
+#: voicedraft/window.py:293
+msgid "Transcription progress"
+msgstr ""
+
+#: voicedraft/window.py:315
+msgid "Waiting for Recovery"
+msgstr ""
+
+#: voicedraft/window.py:316
+msgid "The audio of these dictations is kept for 24 hours in a private folder. Recover transcribes and revises it again."
+msgstr ""
+
+#: voicedraft/window.py:325
+#, python-brace-format
+msgid "{app} · {length:.0f} s of audio · kept until {until}"
+msgstr ""
+
+#: voicedraft/window.py:328 extension/voicedraft@voicedraft.github.io/extension.js:111
+msgid "Recover"
+msgstr ""
+
+#: voicedraft/window.py:330
+msgid "Discard"
+msgstr ""
+
+#: voicedraft/window.py:336
+msgid "Transcribing the kept audio again. The entry will appear in the history."
+msgstr ""
+
+#: voicedraft/window.py:338
+msgid "Finish the current work first, or the audio has expired."
+msgstr ""
+
+#: voicedraft/window.py:354
+msgid "No matching entries"
+msgstr ""
+
+#: voicedraft/window.py:354
+msgid "No dictations yet"
+msgstr ""
+
+#: voicedraft/window.py:355
+msgid "Try other words or another filter."
+msgstr ""
+
+#: voicedraft/window.py:356
+msgid "Each dictation is saved here with its transcript and final text."
+msgstr ""
+
+#: voicedraft/window.py:372
+msgid "reverted to transcript"
+msgstr ""
+
+#: voicedraft/window.py:372
+msgid "edited"
+msgstr ""
+
+#: voicedraft/window.py:385
+msgid "Edit text"
+msgstr ""
+
+#: voicedraft/window.py:395 voicedraft/window.py:593 voicedraft/window.py:1093
+msgid "Save"
+msgstr ""
+
+#: voicedraft/window.py:398
+msgid "The revision did not finish. The transcript is kept below."
+msgstr ""
+
+#: voicedraft/window.py:403
+msgid "Original revision"
+msgstr ""
+
+#: voicedraft/window.py:406 extension/voicedraft@voicedraft.github.io/extension.js:106
+msgid "Transcript"
+msgstr ""
+
+#: voicedraft/window.py:409
+#, python-brace-format
+msgid "{service} · {model} · transcription {stt} · revision {revision}"
+msgstr ""
+
+#: voicedraft/window.py:413
+msgid "Copy Transcript"
+msgstr ""
+
+#: voicedraft/window.py:420 voicedraft/window.py:983 voicedraft/window.py:1041 extension/voicedraft@voicedraft.github.io/extension.js:69
+msgid "Mode"
+msgstr ""
+
+#: voicedraft/window.py:425
+msgid "Rewrite"
+msgstr ""
+
+#: voicedraft/window.py:428
+msgid "Recover From Audio"
+msgstr ""
+
+#: voicedraft/window.py:429 voicedraft/window.py:471
+msgid "Delete"
+msgstr ""
+
+#: voicedraft/window.py:450
+msgid "Could not save the edit. Your text is still open."
+msgstr ""
+
+#: voicedraft/window.py:458
+msgid "Edit saved."
+msgstr ""
+
+#: voicedraft/window.py:462
+msgid "Revising again. A new entry will be saved in the history."
+msgstr ""
+
+#: voicedraft/window.py:464
+msgid "Finish or cancel the current dictation first."
+msgstr ""
+
+#: voicedraft/window.py:467
+msgid "Delete this entry?"
+msgstr ""
+
+#: voicedraft/window.py:468
+msgid "Deletes the text, any kept audio and its contribution to suggestions. Earlier exports are not affected."
+msgstr ""
+
+#: voicedraft/window.py:485
+msgid "Entry deleted."
+msgstr ""
+
+#: voicedraft/window.py:487
+msgid "Could not delete the entry. Check access to the history."
+msgstr ""
+
+#: voicedraft/window.py:501
+msgid "Transcribe an Audio or Video File"
+msgstr ""
+
+#: voicedraft/window.py:513
+msgid "Export History"
+msgstr ""
+
+#: voicedraft/window.py:514
+msgid "The copy is created with private permissions and can be imported back."
+msgstr ""
+
+#: voicedraft/window.py:516
+msgid "Entries"
+msgstr ""
+
+#: voicedraft/window.py:516
+msgid "All entries"
+msgstr ""
+
+#: voicedraft/window.py:516
+msgid "Current search and filter"
+msgstr ""
+
+#: voicedraft/window.py:517
+msgid "Format"
+msgstr ""
+
+#: voicedraft/window.py:522
+msgid "Choose File…"
+msgstr ""
+
+#: voicedraft/window.py:531
+msgid "Save History Copy"
+msgstr ""
+
+#: voicedraft/window.py:531
+msgid "VoiceDraft history"
+msgstr ""
+
+#: voicedraft/window.py:540
+#, python-brace-format
+msgid "{count} entry exported."
+msgid_plural "{count} entries exported."
+msgstr[0] ""
+msgstr[1] ""
+
+#: voicedraft/window.py:544
+msgid "Could not save the copy."
+msgstr ""
+
+#: voicedraft/window.py:551
+msgid "Import a VoiceDraft Export (.md or .csv)"
+msgstr ""
+
+#: voicedraft/window.py:560
+#, python-brace-format
+msgid "{count} entry added."
+msgid_plural "{count} entries added."
+msgstr[0] ""
+msgstr[1] ""
+
+#: voicedraft/window.py:564
+msgid "Could not import. Choose a file exported by VoiceDraft."
+msgstr ""
+
+#: voicedraft/window.py:573
+msgid "Names and terms you use, one per line. To fix a recurring misspelling, write: wrong => right. Terms are sent to the speech and revision services as spelling hints."
+msgstr ""
+
+#: voicedraft/window.py:600
+#, python-brace-format
+msgid "{count} term saved."
+msgid_plural "{count} terms saved."
+msgstr[0] ""
+msgstr[1] ""
+
+#: voicedraft/window.py:601
+msgid "The vocabulary is empty."
+msgstr ""
+
+#: voicedraft/window.py:608
+msgid "Suggestions"
+msgstr ""
+
+#: voicedraft/window.py:609
+msgid "Swaps that repeated in your edits. They only enter the vocabulary if you accept them."
+msgstr ""
+
+#: voicedraft/window.py:613
+#, python-brace-format
+msgid "In {count} edited entry"
+msgid_plural "In {count} edited entries"
+msgstr[0] ""
+msgstr[1] ""
+
+#: voicedraft/window.py:615
+msgid "Reject"
+msgstr ""
+
+#: voicedraft/window.py:616
+msgid "Accept"
+msgstr ""
+
+#: voicedraft/window.py:623
+msgid "Save your vocabulary changes before accepting a suggestion."
+msgstr ""
+
+#: voicedraft/window.py:631 voicedraft/window.py:641
+msgid "Could not save. Try again."
+msgstr ""
+
+#: voicedraft/window.py:635
+msgid "Spelling added to the vocabulary."
+msgstr ""
+
+#: voicedraft/window.py:635
+msgid "This suggestion was already resolved."
+msgstr ""
+
+#: voicedraft/window.py:644
+msgid "Suggestion rejected. It will not be offered again."
+msgstr ""
+
+#: voicedraft/window.py:653
+msgid "Vocabulary saved."
+msgstr ""
+
+#: voicedraft/window.py:682
+msgid "Speech-to-Text Service"
+msgstr ""
+
+#: voicedraft/window.py:683
+msgid "Recorded audio is sent to this server for transcription. Any server with an OpenAI-compatible /audio/transcriptions endpoint works; http:// is accepted only for this computer."
+msgstr ""
+
+#: voicedraft/window.py:686 voicedraft/window.py:726
+msgid "Server URL"
+msgstr ""
+
+#: voicedraft/window.py:689 voicedraft/window.py:737
+msgid "Model"
+msgstr ""
+
+#: voicedraft/window.py:692 voicedraft/window.py:741
+msgid "List models"
+msgstr ""
+
+#: voicedraft/window.py:694 voicedraft/window.py:730
+msgid "API key"
+msgstr ""
+
+#: voicedraft/window.py:697 voicedraft/window.py:733
+msgid "Key"
+msgstr ""
+
+#: voicedraft/window.py:698 voicedraft/window.py:734
+msgid "Remove"
+msgstr ""
+
+#: voicedraft/window.py:701
+msgid "Vocabulary hints"
+msgstr ""
+
+#: voicedraft/window.py:702
+msgid "How your vocabulary and language reach the speech service."
+msgstr ""
+
+#: voicedraft/window.py:708
+msgid "Fill In OpenAI Defaults"
+msgstr ""
+
+#: voicedraft/window.py:715
+msgid "Text Revision"
+msgstr ""
+
+#: voicedraft/window.py:716
+msgid "A language model turns the transcript into clean text, using an OpenAI-compatible /chat/completions endpoint. Without it, VoiceDraft applies spoken commands, your vocabulary and capitalization locally."
+msgstr ""
+
+#: voicedraft/window.py:720
+msgid "Revise text with a language model"
+msgstr ""
+
+#: voicedraft/window.py:722
+msgid "Use the same server and key"
+msgstr ""
+
+#: voicedraft/window.py:722
+msgid "As set for speech-to-text above."
+msgstr ""
+
+#: voicedraft/window.py:743
+msgid "Understand intent"
+msgstr ""
+
+#: voicedraft/window.py:744
+msgid "Organizes ideas, applies asides such as “make it more formal” and keeps only your final decision. Revised text, Message, Email and AI instruction modes."
+msgstr ""
+
+#: voicedraft/window.py:766
+msgid "OpenAI address filled in. Add your API key and choose a revision model."
+msgstr ""
+
+#: voicedraft/window.py:771
+msgid "Use an https:// address (http:// only for this computer), without user, query or fragment."
+msgstr ""
+
+#: voicedraft/window.py:775
+msgid "Server saved."
+msgstr ""
+
+#: voicedraft/window.py:780
+msgid "Model saved."
+msgstr ""
+
+#: voicedraft/window.py:793
+msgid "Could not save the key."
+msgstr ""
+
+#: voicedraft/window.py:797
+msgid "Key saved in the keyring."
+msgstr ""
+
+#: voicedraft/window.py:805
+msgid "Key removed from the keyring."
+msgstr ""
+
+#: voicedraft/window.py:815
+#, python-brace-format
+msgid "Taken from the {name} environment variable."
+msgstr ""
+
+#: voicedraft/window.py:822
+msgid "Saved in the keyring."
+msgstr ""
+
+#: voicedraft/window.py:822
+msgid "Not set. Local servers may not need one."
+msgstr ""
+
+#: voicedraft/window.py:840
+msgid "Save the server URL and a model first."
+msgstr ""
+
+#: voicedraft/window.py:842
+msgid "Asking the server for its models…"
+msgstr ""
+
+#: voicedraft/window.py:855
+msgid "Choose a Model"
+msgstr ""
+
+#: voicedraft/window.py:855
+msgid "Models listed by the server."
+msgstr ""
+
+#: voicedraft/window.py:859
+msgid "Choose"
+msgstr ""
+
+#: voicedraft/window.py:872
+msgid "Shortcuts"
+msgstr ""
+
+#: voicedraft/window.py:873
+msgid "Shortcuts work in any app through the GNOME Shell extension. None is set by default, so VoiceDraft never takes a combination that something else already uses."
+msgstr ""
+
+#: voicedraft/window.py:879
+msgid "Not set"
+msgstr ""
+
+#: voicedraft/window.py:883
+msgid "Set shortcut"
+msgstr ""
+
+#: voicedraft/window.py:885
+msgid "Clear shortcut"
+msgstr ""
+
+#: voicedraft/window.py:887
+msgid "Shortcut behavior"
+msgstr ""
+
+#: voicedraft/window.py:888
+msgid "Press to start, press again to finish"
+msgstr ""
+
+#: voicedraft/window.py:889
+msgid "Hold while speaking"
+msgstr ""
+
+#: voicedraft/window.py:894
+msgid "Physical key gestures"
+msgstr ""
+
+#: voicedraft/window.py:894
+msgid "Advanced · off by default"
+msgstr ""
+
+#: voicedraft/window.py:895
+msgid "Watch modifier gestures"
+msgstr ""
+
+#: voicedraft/window.py:900
+msgid "What it does"
+msgstr ""
+
+#: voicedraft/window.py:901
+msgid "Reads keyboard devices directly to recognize four gestures: Left Super alone (dictate), Left Alt+X (ask), Left Alt+Left Shift (translate) and Ctrl+Right Shift+V (paste last). Requires read access to /dev/input, which on most systems means joining the “input” group — a broad permission. No key is recorded or sent."
+msgstr ""
+
+#: voicedraft/window.py:908
+msgid "Status"
+msgstr ""
+
+#: voicedraft/window.py:914
+#, python-brace-format
+msgid "Set Shortcut: {name}"
+msgstr ""
+
+#: voicedraft/window.py:915
+msgid "Press the new key combination, with Super, Ctrl or Alt. Escape cancels; Backspace clears."
+msgstr ""
+
+#: voicedraft/window.py:937
+msgid "Use at least one of Super, Ctrl or Alt."
+msgstr ""
+
+#: voicedraft/window.py:940
+msgid "That combination cannot be used."
+msgstr ""
+
+#: voicedraft/window.py:945
+#, python-brace-format
+msgid "Already used by {name}. Choose another combination."
+msgstr ""
+
+#: voicedraft/window.py:972
+#, python-brace-format
+msgid "GNOME ({name})"
+msgstr ""
+
+#: voicedraft/window.py:977
+msgid "Shortcut saved."
+msgstr ""
+
+#: voicedraft/window.py:977
+msgid "Shortcut cleared."
+msgstr ""
+
+#: voicedraft/window.py:980
+msgid "Modes"
+msgstr ""
+
+#: voicedraft/window.py:981
+msgid "In automatic mode, the app in focus picks the mode using the rules below."
+msgstr ""
+
+#: voicedraft/window.py:988
+#, python-brace-format
+msgid "Offer “{name}”"
+msgstr ""
+
+#: voicedraft/window.py:993
+msgid "Mode by app"
+msgstr ""
+
+#: voicedraft/window.py:994
+msgid "The first expression that matches the window class or title wins."
+msgstr ""
+
+#: voicedraft/window.py:1000
+msgid "Add Rule"
+msgstr ""
+
+#: voicedraft/window.py:1001
+msgid "Save Rules"
+msgstr ""
+
+#: voicedraft/window.py:1036
+msgid "e.g. slack|discord"
+msgstr ""
+
+#: voicedraft/window.py:1037
+msgid "Window expression"
+msgstr ""
+
+#: voicedraft/window.py:1044
+msgid "Remove rule"
+msgstr ""
+
+#: voicedraft/window.py:1057
+msgid "Fill in or remove empty rules, and check brackets and parentheses."
+msgstr ""
+
+#: voicedraft/window.py:1061
+msgid "Rules saved."
+msgstr ""
+
+#: voicedraft/window.py:1064
+msgid "Languages"
+msgstr ""
+
+#: voicedraft/window.py:1065
+msgid "Saying “in Spanish:” (or “em espanhol:”, “en español:”) at the start switches the language of one dictation."
+msgstr ""
+
+#: voicedraft/window.py:1068
+msgid "Spoken language"
+msgstr ""
+
+#: voicedraft/window.py:1072
+msgid "Translation languages, separated by semicolons"
+msgstr ""
+
+#: voicedraft/window.py:1077 extension/voicedraft@voicedraft.github.io/extension.js:71
+msgid "Translate into"
+msgstr ""
+
+#: voicedraft/window.py:1081 voicedraft/window.py:1084
+msgid "Language by app"
+msgstr ""
+
+#: voicedraft/window.py:1081
+msgid "One rule per line: expression => code"
+msgstr ""
+
+#: voicedraft/window.py:1089
+#, python-brace-format
+msgid "Codes: {codes}"
+msgstr ""
+
+#: voicedraft/window.py:1110
+msgid "Keep between one and twelve languages, with short names."
+msgstr ""
+
+#: voicedraft/window.py:1116
+msgid "Translation languages saved."
+msgstr ""
+
+#: voicedraft/window.py:1138
+msgid "Check the expressions and the language codes."
+msgstr ""
+
+#: voicedraft/window.py:1141
+msgid "Language rules saved."
+msgstr ""
+
+#: voicedraft/window.py:1144
+msgid "Recording"
+msgstr ""
+
+#: voicedraft/window.py:1146
+msgid "System default"
+msgstr ""
+
+#: voicedraft/window.py:1150
+msgid "Microphone"
+msgstr ""
+
+#: voicedraft/window.py:1155
+msgid "Start and end sounds"
+msgstr ""
+
+#: voicedraft/window.py:1155
+msgid "Two short notes when the microphone opens and closes."
+msgstr ""
+
+#: voicedraft/window.py:1156
+msgid "Stop on silence"
+msgstr ""
+
+#: voicedraft/window.py:1156
+msgid "After you start speaking, finish at the chosen pause."
+msgstr ""
+
+#: voicedraft/window.py:1159
+msgid "Pause length (seconds)"
+msgstr ""
+
+#: voicedraft/window.py:1163
+msgid "Deliver in parts"
+msgstr ""
+
+#: voicedraft/window.py:1164
+msgid "In plain dictation, pastes at pauses after 20 s and keeps listening. Takes precedence over Stop on silence."
+msgstr ""
+
+#: voicedraft/window.py:1169
+msgid "Privacy and History"
+msgstr ""
+
+#: voicedraft/window.py:1170
+msgid "The first three options send more of your data to the service. They stay off until you turn them on."
+msgstr ""
+
+#: voicedraft/window.py:1172
+msgid "Learn from history"
+msgstr ""
+
+#: voicedraft/window.py:1173
+msgid "Sends up to five earlier texts (2,500 characters in total) with each revision as style examples. Never in literal mode."
+msgstr ""
+
+#: voicedraft/window.py:1175
+msgid "Reply with conversation context"
+msgstr ""
+
+#: voicedraft/window.py:1176
+msgid "With its shortcut, reads up to 3,000 characters of the visible conversation through accessibility and sends them as support. The conversation is not stored."
+msgstr ""
+
+#: voicedraft/window.py:1179
+msgid "Live text"
+msgstr ""
+
+#: voicedraft/window.py:1180
+msgid "After 15 s of speech, transcribes new audio every 6 s to show progress in the pill. Multiplies the calls to the speech service."
+msgstr ""
+
+#: voicedraft/window.py:1183
+msgid "Keep history for (days)"
+msgstr ""
+
+#: voicedraft/window.py:1184
+msgid "0 keeps it until you delete it."
+msgstr ""
+
+#: voicedraft/window.py:1186
+msgid "Apply"
+msgstr ""
+
+#: voicedraft/window.py:1189
+msgid "Keep audio of the last dictations"
+msgstr ""
+
+#: voicedraft/window.py:1190
+msgid "0 keeps no audio in the history."
+msgstr ""
+
+#: voicedraft/window.py:1194
+msgid "Recovery"
+msgstr ""
+
+#: voicedraft/window.py:1195
+msgid "The audio of failed or cancelled dictations is kept for 24 hours in a private folder so you can recover them, then deleted."
+msgstr ""
+
+#: voicedraft/window.py:1205
+msgid "The history will be kept until you delete it."
+msgstr ""
+
+#: voicedraft/window.py:1207
+msgid "Apply history retention?"
+msgstr ""
+
+#: voicedraft/window.py:1208
+#, python-brace-format
+msgid "Entries older than {days} day will be deleted now and from then on, with their audio."
+msgid_plural "Entries older than {days} days will be deleted now and from then on, with their audio."
+msgstr[0] ""
+msgstr[1] ""
+
+#: voicedraft/window.py:1213
+msgid "Delete Older Entries"
+msgstr ""
+
+#: voicedraft/window.py:1225
+#, python-brace-format
+msgid "{count} old entry deleted."
+msgid_plural "{count} old entries deleted."
+msgstr[0] ""
+msgstr[1] ""
+
+#: voicedraft/window.py:1228
+msgid "Could not apply the retention."
+msgstr ""
+
+#: voicedraft/window.py:1239
+msgid "Notes Folder"
+msgstr ""
+
+#: voicedraft/window.py:1240
+msgid "Optional. When a folder is set, dictations that start with “note:” are appended to a daily Markdown file there instead of being pasted."
+msgstr ""
+
+#: voicedraft/window.py:1243
+msgid "Folder"
+msgstr ""
+
+#: voicedraft/window.py:1246
+msgid "Turn off"
+msgstr ""
+
+#: voicedraft/window.py:1248
+msgid "Allowed subfolders, separated by semicolons"
+msgstr ""
+
+#: voicedraft/window.py:1252
+msgid "Link vocabulary terms"
+msgstr ""
+
+#: voicedraft/window.py:1253
+msgid "Wraps terms that already have a page in the folder in [[wiki links]]."
+msgstr ""
+
+#: voicedraft/window.py:1260
+msgid "Off"
+msgstr ""
+
+#: voicedraft/window.py:1263
+msgid "Choose a Notes Folder"
+msgstr ""
+
+#: voicedraft/window.py:1282
+msgid "Use folder names without slashes, line breaks or “..”."
+msgstr ""
+
+#: voicedraft/window.py:1285
+msgid "Subfolders saved."
+msgstr ""
+
+#: voicedraft/window.py:1288
+msgid "Startup"
+msgstr ""
+
+#: voicedraft/window.py:1289
+msgid "Start at login"
+msgstr ""
+
+#: voicedraft/window.py:1290
+msgid "The extension also starts VoiceDraft in the background when GNOME starts."
+msgstr ""
+
+#: voicedraft/window.py:1317
+#, python-brace-format
+msgid "part {number}"
+msgstr ""
+
+#: voicedraft/window.py:1324
+msgid "Paused"
+msgstr ""
+
+#: voicedraft/window.py:1327
+msgid "automatic"
+msgstr ""
+
+#: voicedraft/window.py:1327
+msgid "fixed"
+msgstr ""
+
+#: voicedraft/window.py:1332
+msgid "Finish dictation"
+msgstr ""
+
+#: voicedraft/window.py:1332
+msgid "Start dictation"
+msgstr ""
+
+#: voicedraft/window.py:1358
+#, python-brace-format
+msgid "transcription {value}"
+msgstr ""
+
+#: voicedraft/window.py:1359
+#, python-brace-format
+msgid "revision {value}"
+msgstr ""
+
+#: voicedraft/window.py:1370
+msgid "Active. Shortcuts and pasting work in any app."
+msgstr ""
+
+#: voicedraft/window.py:1372
+msgid "Installed but not enabled. Enable it in the Extensions app."
+msgstr ""
+
+#: voicedraft/window.py:1374
+msgid "Not installed. Without it, dictate here and copy the result."
+msgstr ""
+
+#: voicedraft/window.py:1376
+msgid "Needs a GNOME session to paste text at the cursor."
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:68
+msgid "Open VoiceDraft"
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:74
+msgid "Pause"
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:77
+msgid "Cancel dictation"
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:157
+msgid "VoiceDraft service unavailable"
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:225
+msgid "VoiceDraft is not installed. Run its install.sh."
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:252
+msgid "VoiceDraft is starting. Try again."
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:259
+msgid "VoiceDraft service unavailable. Open VoiceDraft."
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:376
+msgid "Translation · %s"
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:378
+msgid "Edit · “%s”"
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:382
+msgid "listening…"
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:382
+msgid "done"
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:382
+msgid "working…"
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:389
+msgid "Terminal: the selection cannot be edited."
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:395
+msgid "The selection changed. The text was kept."
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:421
+msgid "Answer"
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:436
+msgid "Close"
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:438
+msgid "Insert at Cursor"
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:463
+msgid "Translate into: %s"
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:471
+msgid "Mode: %s"
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:518
+msgid "Working…"
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:639
+msgid "The audio is in History, under Waiting for Recovery."
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:648
+msgid "Wait for the current paste to finish."
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:653
+msgid "Text saved to history. The focused app changed."
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:696
+msgid "Could not preserve the clipboard. Text saved to history."
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:762
+msgid "Nothing to revert right now."
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:771
+msgid "Terminal: the transcript was copied. Delete and paste."
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:772 extension/voicedraft@voicedraft.github.io/extension.js:797
+msgid "The focus changed: the transcript was copied."
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:777
+msgid "You typed after the paste: the transcript was copied."
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:783
+msgid "Keys still held: the transcript was copied."
+msgstr ""
+
+#: extension/voicedraft@voicedraft.github.io/extension.js:803
+msgid "Reverted to transcript."
+msgstr ""
