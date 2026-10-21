@@ -82,12 +82,13 @@ the key watcher, the D-Bus contract between app and extension.
 2. **Name and organization**: "VoiceDraft" has existing users (see
    LICENSE-DECISION.md); the provisional app ID assumes a GitHub organization
    that was not checked.
-3. **Visual proof**: run `scripts/prove_ui.sh` (private Xvfb and D-Bus) and
-   review the screenshots; check the window on a real screen; accessibility
-   pass with a screen reader.
-4. **Extension in a real Shell**: run it in a nested or test GNOME Shell 51
-   session (pill, paste, card, shortcuts, revert); decide which other GNOME
-   versions to support and test them before listing them in `metadata.json`.
+3. **Visual proof**: private Xvfb screenshots have been generated and reviewed
+   in English and pt-BR, light and dark. A real-screen usability session and
+   an accessibility pass with a screen reader remain to be done.
+4. **Extension coverage**: loading and a complete synthetic recording → local
+   service → revision → paste cycle passed in a private GNOME Shell 51.1.
+   Physical shortcut handling, every card/revert path, other Shell versions
+   and the real desktop still need validation before release.
 5. **Real services**: one run against OpenAI (needs a key and accepts the
    cost) and one against a local OpenAI-compatible server; record latency and
    any field incompatibilities.

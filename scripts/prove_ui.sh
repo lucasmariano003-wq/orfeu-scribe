@@ -4,7 +4,4 @@
 # Requires: xvfb-run (xorg-server-xvfb), dbus-run-session (dbus).
 set -euo pipefail
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-unset WAYLAND_DISPLAY
-export VOICEDRAFT_UI_PROOF=1
-exec xvfb-run -a -s "-screen 0 1400x1000x24 -nolisten tcp" \
-    dbus-run-session -- /usr/bin/python3 "$root/scripts/capture_screenshots.py" "$@"
+exec /usr/bin/python3 "$root/scripts/run_ui_proof.py" "$@"

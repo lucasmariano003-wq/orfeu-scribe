@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "synthetic_audio": true,
+  "real_microphone": false,
+  "external_service": false,
+  "nested_shell": true,
+  "extension": {
+    "state": 1,
+    "error": ""
+  },
+  "stage": "complete",
+  "pasted_text": "This is a synthetic dictation.",
+  "transcription_requests": 1,
+  "revision_requests": 1,
+  "gnome_shell_version": "51.1",
+  "date": "2026-10-21",
+  "scope": "Private HOME/XDG/session bus and headless compositor, host system bus available for GNOME startup; synthetic audio and local HTTP server only."
+}

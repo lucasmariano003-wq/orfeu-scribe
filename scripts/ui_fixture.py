@@ -23,6 +23,7 @@ def isolated_environment(base: Path, language: str, display: dict) -> dict:
            "XDG_RUNTIME_DIR": str(base / "run"), "XDG_CONFIG_HOME": str(base / "home/.config"),
            "XDG_DATA_HOME": str(base / "home/.local/share"), "XDG_CACHE_HOME": str(base / "home/.cache"),
            "GSETTINGS_BACKEND": "memory", "VOICEDRAFT_SECRET_BACKEND": "memory",
+           "GIO_USE_VFS": "local", "GTK_USE_PORTAL": "0",
            "VOICEDRAFT_SCHEMA_DIR": str(base / "schemas"), "VOICEDRAFT_LOCALE_DIR": str(base / "build/locale"),
            "GTK_A11Y": "none", "NO_AT_BRIDGE": "1", "GTK_IM_MODULE": "gtk-im-context-simple",
            "G_DEBUG": "fatal-criticals", "LANG": "C.UTF-8", "LANGUAGE": language, "PYTHONDONTWRITEBYTECODE": "1"}

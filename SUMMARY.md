@@ -1,3 +1,17 @@
+> **Atualização da revisão independente (2026-10-21):** Sofia reexecutou os
+> 151 testes Python e o teste GJS, todos aprovados. As 20 capturas agora existem
+> em `docs/screenshots/`, em inglês e pt-BR, claro e escuro. Foram corrigidos
+> o encerramento do capturador e o isolamento dos diretórios antes de iniciar
+> o barramento de teste. Os bits de execução foram restaurados. O relato do
+> Opus abaixo foi preservado como histórico da entrega inicial; as indicações
+> de “sem capturas” e scripts sem execução estão superadas por esta revisão.
+> A extensão também carregou no GNOME Shell 51.1 isolado e completou o ciclo
+> de áudio sintético até a colagem em um editor real de teste. A prova está em
+> `docs/verification/shell-proof.json` e é reproduzível com
+> `python3 scripts/prove_shell.py`. Integração paga, microfone real e avaliação
+> de qualidade continuam pendentes. O restante abaixo é o relatório original
+> e suas pendências devem ser lidas à luz desta atualização.
+
 # SUMMARY — primeira base do VoiceDraft (avaliação privada)
 
 *Relatório de entrega em português para a revisão. O restante do repositório

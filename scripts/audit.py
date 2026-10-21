@@ -32,6 +32,7 @@ ALLOWED = {
     "LICENSE-DECISION.md": {"legacy identifiers", "personal or private context", "previous provider coupling"},
     "docs/GENERALIZATION.md": {"legacy identifiers", "personal or private context", "previous provider coupling"},
     "SUMMARY.md": {"legacy identifiers", "personal or private context", "previous provider coupling"},
+    "REVIEW.md": {"legacy identifiers"},
     "docs/PROVIDERS.md": {"previous provider coupling"},
     "README.md": {"legacy identifiers"},
     "README.pt-BR.md": {"legacy identifiers"},

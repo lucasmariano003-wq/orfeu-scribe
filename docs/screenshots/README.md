@@ -1,18 +1,19 @@
-# Screenshots
+# Interface screenshots
 
-**None yet.** Screenshots must come from a private display so the running
-desktop, keyring, settings and microphone are never involved:
+Twenty screenshots of the real GTK/libadwaita window were generated during
+independent review on 2026-10-21, using only synthetic settings and history.
+They cover English and Brazilian Portuguese, light and dark modes, all four
+pages, the listening state and expanded history.
 
 ```sh
-scripts/prove_ui.sh               # writes docs/screenshots/*.png
+bash scripts/prove_ui.sh
 ```
 
-The script starts `xvfb-run` and `dbus-run-session`, builds the real window
-with synthetic history (no real dictations), and renders 20 images:
-`{en,pt_BR}-{dictation,history,vocabulary,settings}-{light,dark}.png`, plus
-`*-dictation-light-listening.png` and `*-history-dark-expanded.png`.
+The proof starts a private Xvfb display and D-Bus session with temporary HOME
+and XDG directories. The child uses an in-memory keyring and settings; audio
+and provider data are synthetic. The loop exits after all frames. These
+images demonstrate layout and translation, not real microphone quality,
+service accuracy or GNOME Shell keyboard delivery.
 
-In the session that built this version, starting Xvfb and a private D-Bus
-session required an approval that could not be given, so the script was not
-run. The window was only built off screen in both languages by
-`scripts/smoke_window.py`, which proves construction, not appearance.
+The English error text shown in the Portuguese history fixture is stored
+synthetic historical data, not a new error produced by the localized app.

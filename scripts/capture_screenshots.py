@@ -25,6 +25,8 @@ LANGUAGES = ("en", "pt_BR")
 
 def child(language, output):
     import gi
+    gi.require_version("Adw", "1")
+    gi.require_version("Gtk", "4.0")
     gi.require_version("Gsk", "4.0")
     gi.require_version("Graphene", "1.0")
     from gi.repository import Adw, GLib, Graphene, Gtk
@@ -56,6 +58,7 @@ def child(language, output):
         if not frames:
             window.destroy()
             app.quit()
+            loop.quit()
             return GLib.SOURCE_REMOVE
         page, theme, detail = frames.pop(0)
         Adw.StyleManager.get_default().set_color_scheme(
