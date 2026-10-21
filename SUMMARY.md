@@ -77,7 +77,7 @@ Esta sessão não tinha como aprovar pedidos, então as ações abaixo foram neg
 | --- | --- | --- |
 | `Xvfb :87 -screen 0 1400x1000x24 …` e `dbus-run-session -- true` | Prova visual em compositor/Xvfb isolado | **Sem capturas.** `scripts/prove_ui.sh` está pronto (gera 20 PNG em `docs/screenshots/`: en e pt-BR, 4 páginas, claro e escuro, mais ouvindo e histórico expandido) e se recusa a rodar fora do Xvfb privado. Não foi executado. |
 | `xgettext …`, `bash scripts/update_pot.sh` | Extrair as frases | Substituídos por `scripts/extract_strings.py` (Python puro); o `.sh` foi apagado. |
-| `chmod 755 install.sh …` | Bit de executável | O bit vai pelo índice do git (`update-index --chmod=+x`); localmente os arquivos seguem sem o bit; rode com `bash ./install.sh` ou `/usr/bin/python3 scripts/…` até um novo checkout. |
+| `chmod 755 install.sh …` | Bit de executável | O bit foi gravado no commit pelo índice do git (`update-index --chmod=+x`), mas localmente os 12 arquivos seguem sem ele, e o `git status` os mostra como "modificados" só por modo. **Antes de qualquer `git add -A`, rode `chmod +x` nesses arquivos** (`git diff --summary` os lista), senão o próximo commit derruba o bit. |
 | `gnome-shell --version`, `pacman -Q …`, `ls /usr/bin/…` | Inventário de versões | Versões lidas pelo próprio Python/GI (GTK 4.24, libadwaita 1.10, Python 3.14). A versão do GNOME Shell da máquina não foi confirmada. |
 | Comandos com prefixo de variável (`VAR=… python3 …`) e `cd … && git …` | Depuração | Refeitos com scripts que isolam o próprio ambiente e com `git -C`. |
 
