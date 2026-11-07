@@ -16,9 +16,9 @@ FIELDS = ('created_at', 'app', 'title', 'mode', 'raw', 'final', 'provider', 'mod
 NUMBERS = ('recording', 'stt', 'polishing', 'total')
 NULLABLE = ('edited', 'edited_at')
 MAX_IMPORT = 64 * 1024 * 1024
-VERSION_FIELD = 'voicedraft_version'
-FENCE = 'voicedraft-entry-v1'
-TITLE = '# VoiceDraft history'
+VERSION_FIELD = 'orfeuscribe_version'
+FENCE = 'orfeuscribe-entry-v1'
+TITLE = '# Orfeu Scribe history'
 
 
 def csv_safe(value):
@@ -54,7 +54,7 @@ def export_history(history, path, query='', category='all'):
 
 def validate_record(record):
     if set(record) != set(FIELDS):
-        raise ValueError(_('The copy does not have all the fields of a VoiceDraft entry.'))
+        raise ValueError(_('The copy does not have all the fields of a Orfeu Scribe entry.'))
     for key in FIELDS:
         value = record[key]
         if key in NUMBERS:
@@ -81,7 +81,7 @@ def import_history(history, path):
     if path.suffix.lower() == '.csv':
         reader = csv.DictReader(io.StringIO(text))
         if reader.fieldnames != [VERSION_FIELD, *FIELDS]:
-            raise ValueError(_('Choose a CSV file exported by VoiceDraft.'))
+            raise ValueError(_('Choose a CSV file exported by Orfeu Scribe.'))
         records = []
         for row in reader:
             if row.pop(VERSION_FIELD) != '1':
@@ -93,7 +93,7 @@ def import_history(history, path):
     elif path.suffix.lower() == '.md':
         blocks = re.findall(r'^```' + re.escape(FENCE) + r'\n(.*?)\n```\s*$', text, flags=re.M | re.S)
         if not blocks and text.strip() != TITLE:
-            raise ValueError(_('Choose a Markdown file exported by VoiceDraft.'))
+            raise ValueError(_('Choose a Markdown file exported by Orfeu Scribe.'))
         records = [json.loads(block) for block in blocks]
     else:
         raise ValueError(_('Choose a .md or .csv file.'))

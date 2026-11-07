@@ -16,10 +16,10 @@ def editor(destination):
     import gi
     gi.require_version('Gtk', '4.0')
     from gi.repository import Gtk, Gio
-    app = Gtk.Application(application_id='org.example.VoiceDraftProofEditor',
+    app = Gtk.Application(application_id='org.example.OrfeuScribeProofEditor',
                           flags=Gio.ApplicationFlags.NON_UNIQUE)
     def activate(app):
-        window = Gtk.ApplicationWindow(application=app, title='VoiceDraft proof editor')
+        window = Gtk.ApplicationWindow(application=app, title='Orfeu Scribe proof editor')
         window.set_default_size(700, 500)
         view = Gtk.TextView()
         view.set_margin_top(24)
@@ -35,7 +35,7 @@ def editor(destination):
 
 
 def worker(base):
-    if (os.environ.get('VOICEDRAFT_PROOF') != '1'
+    if (os.environ.get('ORFEUSCRIBE_PROOF') != '1'
             or Path(os.environ.get('HOME', '')) != base / 'home'
             or Path(os.environ.get('XDG_RUNTIME_DIR', '')) != base / 'run'):
         raise SystemExit('Refusing to run outside a private proof environment')
@@ -44,35 +44,35 @@ def worker(base):
     gi.require_version('Gio', '2.0')
     from gi.repository import Gio, GLib
     from tests.fake_openai import serve
-    from voicedraft.config import Config
+    from orfeuscribe.config import Config
     processes = []
     logs = []
     server = serve()
     server.state.text = 'this is a synthetic dictation'
     server.state.reply = 'This is a synthetic dictation.'
-    os.environ['VOICEDRAFT_STT_API_KEY'] = 'synthetic-proof-only'
-    os.environ['VOICEDRAFT_PROOF'] = '1'
-    os.environ['VOICEDRAFT_TEST_SOURCE'] = 'audiotestsrc is-live=true wave=sine freq=330 volume=0.1'
+    os.environ['ORFEUSCRIBE_STT_API_KEY'] = 'synthetic-proof-only'
+    os.environ['ORFEUSCRIBE_PROOF'] = '1'
+    os.environ['ORFEUSCRIBE_TEST_SOURCE'] = 'audiotestsrc is-live=true wave=sine freq=330 volume=0.1'
     Config().update(stt_base_url=server.url, stt_model='fake-transcribe',
                     revision_model='fake-chat', input_language='en', sounds=False)
     subprocess.run([sys.executable, str(ROOT / 'scripts/install.py'), 'install',
                     '--home', os.environ['HOME']], check=True)
     extensions = Path(os.environ['XDG_DATA_HOME']) / 'gnome-shell/extensions'
-    driver = extensions / 'voicedraft-proof@local'
+    driver = extensions / 'orfeuscribe-proof@local'
     driver.mkdir()
     (driver / 'metadata.json').write_text(json.dumps({'uuid': driver.name,
-        'name': 'Isolated VoiceDraft proof driver', 'description': 'Private test only',
+        'name': 'Isolated Orfeu Scribe proof driver', 'description': 'Private test only',
         'shell-version': ['51']}))
     (driver / 'extension.js').write_text('''import GLib from 'gi://GLib';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 export default class extends Extension {
- enable() { if (GLib.getenv('VOICEDRAFT_PROOF') !== '1') throw Error('isolated proof only');
+ enable() { if (GLib.getenv('ORFEUSCRIBE_PROOF') !== '1') throw Error('isolated proof only');
  this.previous = global.context.unsafe_mode; global.context.unsafe_mode = true; }
  disable() { global.context.unsafe_mode = this.previous; }
 }
 ''')
     subprocess.run(['gsettings', 'set', 'org.gnome.shell', 'enabled-extensions',
-                    "['voicedraft@voicedraft.github.io','voicedraft-proof@local']"], check=True)
+                    "['orfeuscribe@lucasmariano003-wq.github.io','orfeuscribe-proof@local']"], check=True)
     def launch(command, name):
         log = (ROOT / '.work' / name).open('w')
         logs.append(log)
@@ -103,25 +103,26 @@ export default class extends Extension {
               'external_service': False, 'nested_shell': True}
     try:
         shell = launch(['gnome-shell', '--headless', '--wayland', '--virtual-monitor',
-                        '1280x900', '--no-x11', '--wayland-display', 'voicedraft-proof',
+                        '1280x900', '--no-x11', '--wayland-display', 'orfeuscribe-proof',
                         '--debug-control'], 'shell-proof-shell.log')
         wait_for(lambda: 'true' in evaluate('global.context.unsafe_mode'))
-        expression = "Main.extensionManager.lookup('voicedraft@voicedraft.github.io')"
+        expression = "Main.extensionManager.lookup('orfeuscribe@lucasmariano003-wq.github.io')"
         state = wait_for(lambda: evaluate('JSON.stringify(' + expression +
                          ' && {state:' + expression + '.state,error:' + expression + '.error})'))
         record['extension'] = state
         parsed_state = json.loads(state)
         if isinstance(parsed_state, str):
             parsed_state = json.loads(parsed_state)
+        record['extension'] = parsed_state
         if parsed_state.get('state') != 1:
             raise RuntimeError('Extension not enabled: ' + state)
         text_path = base / 'editor.txt'
         text_path.write_text('')
         launch([sys.executable, str(SELF), '--editor', str(text_path)], 'shell-proof-editor.log')
         record['stage'] = 'waiting_for_editor'
-        wait_for(lambda: 'true' in evaluate("global.get_window_actors().some(a => a.meta_window.get_title() === 'VoiceDraft proof editor')"))
-        evaluate("Main.overview.hide(); global.get_window_actors().find(a => a.meta_window.get_title() === 'VoiceDraft proof editor').meta_window.activate(global.get_current_time()); true")
-        wait_for(lambda: 'true' in evaluate("global.display.focus_window?.get_title() === 'VoiceDraft proof editor'"))
+        wait_for(lambda: 'true' in evaluate("global.get_window_actors().some(a => a.meta_window.get_title() === 'Orfeu Scribe proof editor')"))
+        evaluate("Main.overview.hide(); global.get_window_actors().find(a => a.meta_window.get_title() === 'Orfeu Scribe proof editor').meta_window.activate(global.get_current_time()); true")
+        wait_for(lambda: 'true' in evaluate("global.display.focus_window?.get_title() === 'Orfeu Scribe proof editor'"))
         record['stage'] = 'waiting_for_service'
         wait_for(lambda: 'true' in evaluate('Boolean(' + expression + '.stateObj._proxy?.g_name_owner)'))
         record['stage'] = 'waiting_for_recording'
@@ -155,9 +156,27 @@ export default class extends Extension {
         server.server_close()
         for log in logs:
             log.close()
+        shell_diagnostics = (ROOT / '.work/shell-proof-shell.log').read_text(errors='replace')
+        record['gjs_critical_count'] = shell_diagnostics.count('Gjs-CRITICAL')
+        if record['gjs_critical_count']:
+            record['status'] = 'failed'
+            record['error'] = 'GNOME Shell reported JavaScript critical errors during the proof'
         OUTPUT.write_text(json.dumps(record, indent=2))
         print(json.dumps(record), flush=True)
     return 0 if record['status'] == 'passed' else 1
+
+
+def cleanup_document_mount(base):
+    # The private portal may leave a dead FUSE mount after its bus exits.
+    # Only detach the mount inside this proof's freshly-created directory.
+    target = str(base / 'run/doc')
+    for _attempt in range(20):
+        mounts = {line.split()[4] for line in Path('/proc/self/mountinfo').read_text().splitlines()}
+        if target not in mounts:
+            return
+        subprocess.run(['fusermount3', '-u', target], capture_output=True)
+        time.sleep(.1)
+    raise RuntimeError('The private document portal mount could not be removed')
 
 
 def main():
@@ -165,7 +184,7 @@ def main():
         return editor(sys.argv[-1])
     if '--worker' in sys.argv:
         return worker(Path(sys.argv[-1]))
-    with tempfile.TemporaryDirectory(prefix='voicedraft-shell-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='orfeuscribe-shell-') as tmp:
         base = Path(tmp)
         for name in ('home','run','config','data','cache','state'):
             (base / name).mkdir(mode=0o700)
@@ -175,13 +194,21 @@ def main():
                'XDG_DATA_HOME': str(base / 'home/.local/share'),
                'XDG_CACHE_HOME': str(base / 'cache'), 'XDG_STATE_HOME': str(base / 'state'),
                'GSETTINGS_BACKEND': 'keyfile', 'GIO_USE_VFS': 'local',
-               'VOICEDRAFT_SECRET_BACKEND': 'memory', 'VOICEDRAFT_PROOF': '1',
-               'WAYLAND_DISPLAY': 'voicedraft-proof', 'GDK_BACKEND': 'wayland',
+               'ORFEUSCRIBE_SECRET_BACKEND': 'memory', 'ORFEUSCRIBE_PROOF': '1',
+               'WAYLAND_DISPLAY': 'orfeuscribe-proof', 'GDK_BACKEND': 'wayland',
                'GTK_A11Y': 'none', 'NO_AT_BRIDGE': '1',
                'PYTHONPATH': str(ROOT), 'PYTHONDONTWRITEBYTECODE': '1',
                'LANG': 'C.UTF-8', 'LIBGL_ALWAYS_SOFTWARE': '1'}
-        return subprocess.run(['dbus-run-session','--',sys.executable,str(SELF),
-                               '--worker',str(base)],env=env,cwd=ROOT).returncode
+        try:
+            status = subprocess.run(['dbus-run-session','--',sys.executable,str(SELF),
+                                     '--worker',str(base)],env=env,cwd=ROOT).returncode
+        finally:
+            cleanup_document_mount(base)
+    if OUTPUT.exists():
+        result = json.loads(OUTPUT.read_text())
+        result['test_environment_cleaned'] = True
+        OUTPUT.write_text(json.dumps(result, indent=2))
+    return status
 
 
 if __name__ == '__main__':

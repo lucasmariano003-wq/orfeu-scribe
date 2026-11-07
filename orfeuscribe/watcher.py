@@ -98,7 +98,7 @@ class WatcherSupervisor:
         if not self.process:
             parent, child = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
             try:
-                self.process = subprocess.Popen(["/usr/bin/python3", "-m", "voicedraft.keywatch", str(child.fileno()), mode],
+                self.process = subprocess.Popen(["/usr/bin/python3", "-m", "orfeuscribe.keywatch", str(child.fileno()), mode],
                                                 cwd=Path(__file__).resolve().parent.parent, pass_fds=(child.fileno(),),
                                                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                                 stderr=subprocess.DEVNULL, env={"LANG": "C.UTF-8"})

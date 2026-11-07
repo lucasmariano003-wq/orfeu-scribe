@@ -1,7 +1,7 @@
 # Interface screenshots
 
 Twenty screenshots of the real GTK/libadwaita window were generated during
-independent review on 2026-10-21, using only synthetic settings and history.
+independent review on 2026-10-22, using only synthetic settings and history.
 They cover English and Brazilian Portuguese, light and dark modes, all four
 pages, the listening state and expanded history.
 

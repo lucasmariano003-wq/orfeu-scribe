@@ -1,16 +1,16 @@
-# VoiceDraft
+# Orfeu Scribe
 
 *Português: [README.pt-BR.md](README.pt-BR.md)*
 
 Voice dictation for GNOME. Press a shortcut in any app, speak, press again:
-VoiceDraft sends the recording to a speech-to-text service **you** configure,
+Orfeu Scribe sends the recording to a speech-to-text service **you** configure,
 optionally revises the transcript with a language model, and pastes the result
 at the cursor. Every dictation is kept in a local history with the original
 transcript.
 
-> **Status: private evaluation build (0.1.0).** Not released, no license yet
-> (see [LICENSE-DECISION.md](LICENSE-DECISION.md)). The name "VoiceDraft" is
-> provisional. What has and has not been verified is listed under
+> **Status: private evaluation build (0.1.0).** Not released. Licensed under
+> [GPL v3 or later](LICENSE), as approved in [LICENSE-DECISION.md](LICENSE-DECISION.md).
+> The project name is **Orfeu Scribe**. What has and has not been verified is listed under
 > [Compatibility](#compatibility) and [Limitations](#limitations).
 
 ## Features
@@ -43,7 +43,7 @@ transcript.
 
 - Linux with **GNOME Shell 51** for the extension (the only version declared in
   `metadata.json`; see Compatibility). Without the extension, you can still
-  dictate in the VoiceDraft window and copy the result.
+  dictate in the Orfeu Scribe window and copy the result.
 - System Python 3 with **PyGObject**, **GTK 4**, **libadwaita ≥ 1.6** and
   **GStreamer 1.x** with the base and good plugins (`autoaudiosrc`,
   `audioconvert`, `audioresample`, `level`, `appsink`, `uridecodebin`).
@@ -57,19 +57,19 @@ On Arch Linux: `gtk4 libadwaita python-gobject gst-plugins-base gst-plugins-good
 ## Install
 
 ```sh
-git clone <repository> voicedraft && cd voicedraft
+git clone <repository> orfeuscribe && cd orfeuscribe
 ./install.sh --dry-run          # show what would be written
 ./install.sh                    # install for the current user
 ```
 
-The installer copies the app to `~/.local/lib/voicedraft`, a launcher to
-`~/.local/bin/voicedraft`, the extension to
-`~/.local/share/gnome-shell/extensions/voicedraft@voicedraft.github.io`, plus a
+The installer copies the app to `~/.local/lib/orfeuscribe`, a launcher to
+`~/.local/bin/orfeuscribe`, the extension to
+`~/.local/share/gnome-shell/extensions/orfeuscribe@lucasmariano003-wq.github.io`, plus a
 desktop entry and icons. It does **not** enable the extension, start the
 service or turn on autostart. Then log out and back in, and run:
 
 ```sh
-gnome-extensions enable voicedraft@voicedraft.github.io
+gnome-extensions enable orfeuscribe@lucasmariano003-wq.github.io
 ```
 
 `./install.sh --home DIR` installs into another directory (useful for trying it
@@ -78,7 +78,7 @@ history and vocabulary; `./uninstall.sh --purge` removes those too.
 
 ## First run
 
-1. Open **VoiceDraft**. Without a service, the Dictation page shows *Set up a
+1. Open **Orfeu Scribe**. Without a service, the Dictation page shows *Set up a
    speech service* and nothing is ever sent.
 2. **Settings → Speech-to-Text Service:** enter the server URL and model, and
    apply your API key (stored in the keyring). *Fill In OpenAI Defaults* fills
@@ -90,8 +90,8 @@ history and vocabulary; `./uninstall.sh --purge` removes those too.
    default, so nothing collides with your existing shortcuts).
 5. Dictate. The result is pasted at the cursor and saved in **History**.
 
-Keys can also come from the environment: `VOICEDRAFT_STT_API_KEY` and
-`VOICEDRAFT_REVISION_API_KEY` take precedence over the keyring.
+Keys can also come from the environment: `ORFEUSCRIBE_STT_API_KEY` and
+`ORFEUSCRIBE_REVISION_API_KEY` take precedence over the keyring.
 
 ## Configuring a service
 
@@ -109,7 +109,7 @@ and language reach the speech service: `keywords[]` and `languages[]` for
 `gpt-transcribe`, or `language` and a short `prompt` for Whisper-style servers.
 Details and sources: [docs/PROVIDERS.md](docs/PROVIDERS.md).
 
-Calls to a paid service cost money. VoiceDraft makes one transcription call per
+Calls to a paid service cost money. Orfeu Scribe makes one transcription call per
 dictation (more with *Live text* or *Deliver in parts*) and one revision call
 (two if the guard has to retry).
 
@@ -121,13 +121,13 @@ dictation (more with *Live text* or *Deliver in parts*) and one revision call
   and title, your vocabulary, and — only if you turn them on — up to five
   earlier texts as style examples (*Learn from history*) and up to 3,000
   characters of the visible conversation (*Reply with conversation context*).
-- **Kept on this computer:** history in `~/.local/share/voicedraft/history.db`
+- **Kept on this computer:** history in `~/.local/share/orfeuscribe/history.db`
   (private permissions; forever by default, or for the number of days you set),
   audio only if *Keep audio of the last dictations* is above 0, failed or
-  cancelled audio for 24 hours in `~/.local/share/voicedraft/rescue/`,
-  settings in `~/.config/voicedraft/settings.json`, vocabulary in
-  `~/.config/voicedraft/vocabulary.txt`, API keys in the keyring.
-- Error messages never include server responses or keys. VoiceDraft has no
+  cancelled audio for 24 hours in `~/.local/share/orfeuscribe/rescue/`,
+  settings in `~/.config/orfeuscribe/settings.json`, vocabulary in
+  `~/.config/orfeuscribe/vocabulary.txt`, API keys in the keyring.
+- Error messages never include server responses or keys. Orfeu Scribe has no
   telemetry.
 - The optional **physical key gestures** read `/dev/input` directly and require
   membership in the `input` group, a broad permission; they are off by default.
@@ -150,27 +150,32 @@ language of one dictation. With a notes folder configured, "note: …" or
 ## Command line
 
 ```sh
-voicedraft --test-audio sample.wav --json   # transcribe and revise a WAV with your settings
-voicedraft --transcribe talk.mp4            # long audio/video file into History, in parts
-voicedraft --export history.md              # private Markdown or CSV export
-voicedraft --import history.csv
+orfeuscribe --test-audio sample.wav --json   # transcribe and revise a WAV with your settings
+orfeuscribe --transcribe talk.mp4            # long audio/video file into History, in parts
+orfeuscribe --export history.md              # private Markdown or CSV export
+orfeuscribe --import history.csv
 ```
 
 ## Compatibility
 
-Verified on 2026-10-21 on Arch Linux with Python 3.14, GTK 4.24, libadwaita
-1.10 and GStreamer, with synthetic data only:
+Verified on 2026-10-22 on Arch Linux with Python 3.14, GTK 4.24,
+libadwaita 1.10, GStreamer and GNOME Shell 51.1, using synthetic data only:
 
-- the automated test suite (151 Python tests and a GJS test), including a real
-  GStreamer recording from a synthetic source sent to a local fake
-  OpenAI-compatible server;
-- installation and removal into a temporary home;
-- construction of the main window in English and Portuguese, without showing it.
+- 151 isolated Python tests and the GJS regression checks;
+- installation and removal in a temporary home, including license files;
+- twenty real GTK screenshots in English and Portuguese, light and dark;
+- the renamed GNOME Shell extension, synthetic recording, local fake
+  transcription/revision service and text delivery into a real test editor.
 
-**Not verified yet:** the GNOME Shell extension running in a Shell session
-(only parsed with GJS), the window on screen and its screenshots, the
-microphone, any real speech or language-model service, and other
-distributions or GNOME versions.
+The Shell proof uses a private HOME/XDG environment and session bus, and
+cleans up its test processes and temporary portal mount. GNOME reads the
+host system bus during startup. Dictation is initiated through the test
+harness, not a physical shortcut. See [the proof record](docs/verification/shell-proof.json).
+
+**Not verified yet:** a real microphone or speech/language-model service,
+physical shortcut handling, every card/revert path, screen-reader access,
+or other distributions and GNOME versions. This is currently a Linux/GNOME
+application; Windows and macOS are not supported.
 
 ## Limitations
 
@@ -198,3 +203,11 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/ARCHITECTURE.md](docs/ARCHITECT
 ## Credits
 
 Derived from Calamus, a private dictation app; see [ATTRIBUTION.md](ATTRIBUTION.md).
+
+## License
+
+The application, GNOME Shell extension and project-owned material are licensed
+under the **GNU General Public License, version 3 or later**
+(`GPL-3.0-or-later`). See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+External dependencies keep their own licenses. This grant applies to this
+independent project; it does not relicense the private Calamus repository.

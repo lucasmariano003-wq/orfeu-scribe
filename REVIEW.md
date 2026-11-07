@@ -12,4 +12,25 @@ This is a private prototype, not a public release.
 
 ## Still to do before a public release
 
-Choose a final English product name, repository identity and license. VoiceDraft has existing uses; Reedpen is a proposal, not a trademark clearance. Test real microphone behaviour, provider credentials and recognition quality with explicit authorization, then exercise physical shortcuts, recovery and accessibility in broader environments. The UI screenshots contain synthetic data.
+GPL-3.0-or-later was approved on 2026-10-22 (see LICENSE and NOTICE).
+Choose a final product name and repository identity. VoiceDraft has existing uses; Reedpen is a proposal, not a trademark clearance. Test real microphone behaviour, provider credentials and recognition quality with explicit authorization, then exercise physical shortcuts, recovery and accessibility in broader environments. The UI screenshots contain synthetic data.
+
+## Name and license verification — 2026-10-22
+
+Orfeu Scribe and GPL-3.0-or-later are now the owner's approved choices. The
+renamed Python package, command, application ID, D-Bus service, schema,
+extension, icons, catalogs and install paths were verified together.
+All 151 Python tests and the GJS regression checks passed; the installer
+carries LICENSE, NOTICE and ATTRIBUTION for both installed components.
+The 20 screenshots were regenerated. The nested GNOME 51.1 proof delivered
+a synthetic dictation to the test editor and cleaned up after itself.
+A pending animation callback could access a disposed actor during teardown;
+the callback now checks that its extension is live and actor current, with a
+regression test. The test harness also removes its temporary document portal
+mount before deleting its private directories.
+The original Calamus's 733 tracked files, HEAD and status remain unchanged.
+No public release, real microphone or paid service test has occurred.
+
+The final nested Shell rerun completed with zero GJS critical errors. Actor
+references are cleared on destruction, including when Shell shuts down before
+D-Bus signals stop. Temporary environment cleanup also passed.

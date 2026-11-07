@@ -6,8 +6,8 @@ Endpoints, checked against the OpenAI documentation in October 2026:
   ``model``. ``gpt-transcribe`` takes ``languages[]`` and ``keywords[]``;
   older models and most compatible servers take a single ``language`` and a
   free-text ``prompt``. Never send both language fields. Uploads are limited to
-  25 MB; VoiceDraft sends 16 kHz mono WAV of at most 10 minutes (~19 MB).
-* ``POST {base}/chat/completions`` — ``model`` and ``messages``. VoiceDraft
+  25 MB; Orfeu Scribe sends 16 kHz mono WAV of at most 10 minutes (~19 MB).
+* ``POST {base}/chat/completions`` — ``model`` and ``messages``. Orfeu Scribe
   sends neither ``max_tokens`` nor ``temperature``: both are rejected by some
   newer models and servers, and the defaults are fine for editing.
 * ``GET {base}/models`` — used only when the user asks for the list.
@@ -30,7 +30,7 @@ from ..text import (ASSIST_SCHEMA, assist_messages, ask_messages, build_messages
                     plain_text, translation_messages)
 from . import ProviderError
 
-USER_AGENT = f"VoiceDraft/{__version__}"
+USER_AGENT = f"Orfeu Scribe/{__version__}"
 MAX_UPLOAD = 25 * 1024 * 1024
 MAX_KEYWORDS = 100
 MAX_PROMPT_CHARS = 600  # whisper-1 accepts about 224 tokens of prompt
@@ -62,7 +62,12 @@ class HttpClient:
         self.host = parse.urlsplit(self.base).hostname or ""
         self._key = key
         self._timeout = timeout
-        self._opener = request.build_opener(NoRedirect)
+        # A local endpoint must remain local even when the desktop environment
+        # defines a proxy and forgets to exclude loopback in no_proxy.
+        handlers = [NoRedirect]
+        if self.host in ("127.0.0.1", "localhost", "::1"):
+            handlers.insert(0, request.ProxyHandler({}))
+        self._opener = request.build_opener(*handlers)
 
     def _headers(self, content_type, accept="application/json"):
         headers = {"Accept": accept, "User-Agent": USER_AGENT}
@@ -105,7 +110,7 @@ class HttpClient:
 
 
 def multipart(fields, file_field, filename, content_type, payload):
-    boundary = "voicedraft-" + uuid.uuid4().hex
+    boundary = "orfeuscribe-" + uuid.uuid4().hex
     chunks = []
     for name, value in fields:
         chunks.append((f"--{boundary}\r\nContent-Disposition: form-data; name=\"{name}\"\r\n\r\n"
@@ -192,7 +197,7 @@ class OpenAIReviser:
         payload = {"model": self.model, "messages": messages}
         if schema and self._schema_supported is not False:
             payload["response_format"] = {"type": "json_schema", "json_schema": {
-                "name": "voicedraft_reply", "strict": True, "schema": schema}}
+                "name": "orfeuscribe_reply", "strict": True, "schema": schema}}
         if self._prompt_observer:
             # Messages only: never headers, address or key.
             self._prompt_observer(messages)

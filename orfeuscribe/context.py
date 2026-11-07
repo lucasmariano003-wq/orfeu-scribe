@@ -56,7 +56,7 @@ def read(pid, want="caret", timeout=TIMEOUT):
     if not pid or want not in ("caret", "conversation"):
         return None
     try:
-        result = subprocess.run(["/usr/bin/python3", "-m", "voicedraft.context"],
+        result = subprocess.run(["/usr/bin/python3", "-m", "orfeuscribe.context"],
                                 input=json.dumps({"pid": pid, "want": want}), capture_output=True, text=True,
                                 timeout=timeout, cwd=ROOT, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
         value = json.loads(result.stdout) if result.returncode == 0 else None

@@ -13,7 +13,7 @@ def snapshot(pid, selected, operation="ask"):
     if operation != "ask" or not pid or not selected:
         return None
     try:
-        result = subprocess.run(['/usr/bin/python3', '-m', 'voicedraft.selection'],
+        result = subprocess.run(['/usr/bin/python3', '-m', 'orfeuscribe.selection'],
                                 input=json.dumps({'pid': pid, 'selected': selected}), capture_output=True,
                                 text=True, timeout=2, cwd=ROOT, env={**os.environ, 'PYTHONDONTWRITEBYTECODE': '1'})
         return json.loads(result.stdout) if result.returncode == 0 else None

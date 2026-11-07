@@ -51,7 +51,7 @@ class LiveText:
         self.calls = 0
         self.failures = 0
         self.ws = None
-        self.thread = threading.Thread(target=self._run, name="voicedraft-live", daemon=True)
+        self.thread = threading.Thread(target=self._run, name="orfeuscribe-live", daemon=True)
         self.thread.start()
 
     # --- input (GStreamer thread) ------------------------------------------

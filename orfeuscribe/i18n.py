@@ -1,6 +1,6 @@
 """Interface translations (gettext). English is the source language.
 
-Compiled catalogs live in ``<root>/locale/<lang>/LC_MESSAGES/voicedraft.mo``.
+Compiled catalogs live in ``<root>/locale/<lang>/LC_MESSAGES/orfeuscribe.mo``.
 They are generated from ``po/*.po`` by ``scripts/compile_translations.py`` and
 by the installer; without them the interface is shown in English.
 """
@@ -13,7 +13,7 @@ from pathlib import Path
 from .ids import GETTEXT_DOMAIN
 
 ROOT = Path(__file__).resolve().parent.parent
-LOCALE_DIR = Path(os.environ.get("VOICEDRAFT_LOCALE_DIR", ROOT / "locale"))
+LOCALE_DIR = Path(os.environ.get("ORFEUSCRIBE_LOCALE_DIR", ROOT / "locale"))
 
 _translation = gettext.translation(GETTEXT_DOMAIN, str(LOCALE_DIR), fallback=True)
 

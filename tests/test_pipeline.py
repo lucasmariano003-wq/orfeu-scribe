@@ -3,12 +3,12 @@ import json
 import unittest
 from unittest.mock import patch
 
-from voicedraft import guard
-from voicedraft.pipeline import Cancelled, literal_local, run_pipeline
-from voicedraft.providers import ProviderError, Service
-from voicedraft.providers.openai_compat import OpenAIReviser
-from voicedraft.text import LINE, PARAGRAPH, build_messages
-from voicedraft.vocabulary import parse_vocabulary
+from orfeuscribe import guard
+from orfeuscribe.pipeline import Cancelled, literal_local, run_pipeline
+from orfeuscribe.providers import ProviderError, Service
+from orfeuscribe.providers.openai_compat import OpenAIReviser
+from orfeuscribe.text import LINE, PARAGRAPH, build_messages
+from orfeuscribe.vocabulary import parse_vocabulary
 from tests.support import FakeProvider
 
 EMPTY = parse_vocabulary("")

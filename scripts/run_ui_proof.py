@@ -9,7 +9,7 @@ import tempfile
 
 def main(argv):
     root = Path(__file__).resolve().parent.parent
-    with tempfile.TemporaryDirectory(prefix="voicedraft-display-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="orfeuscribe-display-") as temporary:
         base = Path(temporary)
         for name in ("home", "run", "config", "data", "cache", "state"):
             (base / name).mkdir(mode=0o700)
@@ -25,8 +25,8 @@ def main(argv):
             "GIO_USE_VFS": "local",
             "GTK_USE_PORTAL": "0",
             "GSETTINGS_BACKEND": "memory",
-            "VOICEDRAFT_SECRET_BACKEND": "memory",
-            "VOICEDRAFT_UI_PROOF": "1",
+            "ORFEUSCRIBE_SECRET_BACKEND": "memory",
+            "ORFEUSCRIBE_UI_PROOF": "1",
             "LANG": "C.UTF-8",
             "PYTHONDONTWRITEBYTECODE": "1",
         }

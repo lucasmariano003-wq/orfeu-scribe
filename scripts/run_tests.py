@@ -4,7 +4,7 @@
 Every test gets a temporary HOME and XDG directories, in-memory GSettings and
 keyring, no display, no session bus and no microphone. The schema and the
 translations are compiled into the same temporary tree. The real HOME is only
-checked afterwards to prove VoiceDraft did not create anything there.
+checked afterwards to prove Orfeu Scribe did not create anything there.
 
 Usage: scripts/run_tests.py [unittest arguments, e.g. tests.test_text -k guard]
 """
@@ -18,14 +18,14 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-UUID = "voicedraft@voicedraft.github.io"
+UUID = "orfeuscribe@lucasmariano003-wq.github.io"
 KEEP = ("PATH", "TERM", "TMPDIR", "GI_TYPELIB_PATH", "LD_LIBRARY_PATH", "GST_PLUGIN_SYSTEM_PATH")
 
 
 def real_traces():
     home = Path.home()
-    return [path for path in (home / ".config/voicedraft", home / ".local/share/voicedraft",
-                              home / ".local/bin/voicedraft", home / f".local/share/gnome-shell/extensions/{UUID}")
+    return [path for path in (home / ".config/orfeuscribe", home / ".local/share/orfeuscribe",
+                              home / ".local/bin/orfeuscribe", home / f".local/share/gnome-shell/extensions/{UUID}")
             if path.exists() or path.is_symlink()]
 
 
@@ -36,9 +36,9 @@ def isolated_environment(base: Path) -> dict:
     env.update(HOME=str(base / "home"), XDG_CONFIG_HOME=str(base / "home/.config"),
                XDG_DATA_HOME=str(base / "home/.local/share"), XDG_CACHE_HOME=str(base / "home/.cache"),
                XDG_STATE_HOME=str(base / "home/.local/state"), XDG_RUNTIME_DIR=str(runtime),
-               GSETTINGS_BACKEND="memory", VOICEDRAFT_SECRET_BACKEND="memory",
-               VOICEDRAFT_SCHEMA_DIR=str(base / "schemas"), VOICEDRAFT_LOCALE_DIR=str(base / "build/locale"),
-               VOICEDRAFT_TEST_BUILD=str(base / "build"),
+               GSETTINGS_BACKEND="memory", ORFEUSCRIBE_SECRET_BACKEND="memory",
+               ORFEUSCRIBE_SCHEMA_DIR=str(base / "schemas"), ORFEUSCRIBE_LOCALE_DIR=str(base / "build/locale"),
+               ORFEUSCRIBE_TEST_BUILD=str(base / "build"),
                LANG="C.UTF-8", LC_ALL="C.UTF-8", GTK_A11Y="none", NO_AT_BRIDGE="1",
                DBUS_SESSION_BUS_ADDRESS=f"unix:path={base}/no-session-bus",
                DBUS_SYSTEM_BUS_ADDRESS=f"unix:path={base}/no-system-bus",
@@ -49,7 +49,7 @@ def isolated_environment(base: Path) -> dict:
 
 def main(argv):
     before = real_traces()
-    with tempfile.TemporaryDirectory(prefix="voicedraft-tests-") as name:
+    with tempfile.TemporaryDirectory(prefix="orfeuscribe-tests-") as name:
         base = Path(name)
         env = isolated_environment(base)
         (base / "schemas").mkdir()
@@ -68,7 +68,7 @@ def main(argv):
     if after != before:
         print("FAILED: the tests left files in the real HOME:", *after, sep="\n  ")
         return 1
-    print("Real HOME untouched by VoiceDraft:", "yes" if not after else f"pre-existing {after}")
+    print("Real HOME untouched by Orfeu Scribe:", "yes" if not after else f"pre-existing {after}")
     return status
 
 

@@ -1,4 +1,4 @@
-# From Calamus to VoiceDraft: what changed
+# From Calamus to Orfeu Scribe: what changed
 
 Calamus was a dictation app built for one person: Portuguese only, one
 subscription account reached through that person's Hermes agent, a parchment
@@ -13,7 +13,7 @@ still missing before the code can be opened. Source: Calamus `master` at
 
 ## Removed
 
-| Calamus | Why | VoiceDraft instead |
+| Calamus | Why | Orfeu Scribe instead |
 | --- | --- | --- |
 | Hermes OAuth resolver (`resolve_credentials`, `HERMES_HOME`, `xai-oauth`) and `GrokProvider` | Used the owner's personal subscription through their own agent | `providers/openai_compat.py` with the user's own server, model and key |
 | Grok model auto-selection (`select_model`, `select_intent_model`, preference for specific Grok versions) | Tied to one provider's catalog | The model is an explicit setting; *List models* asks the server |
@@ -30,13 +30,13 @@ still missing before the code can be opened. Source: Calamus `master` at
 | `History.destination_status` | Unused outside a test | — |
 | Installer side effects: enabling the extension, editing `org.gnome.shell enabled-extensions`, starting the service, turning on autostart | Should be the user's explicit choice | `install.sh` writes files only; `--enable-extension` is opt-in; `--dry-run` and `--home` |
 | Portuguese CLI flags (`--testar-audio`, `--transcrever`, `--exportar`, …) and file names (`historico.db`, `vocabulario.txt`, `preferencias.json`, `resgate/`) | Language | `--test-audio`, `--transcribe`, `--export`, …; `history.db`, `vocabulary.txt`, `settings.json`, `rescue/` |
-| Export markers `calamus-page-v1` / `calamus_version` | Name | `voicedraft-entry-v1` / `voicedraft_version`; Calamus exports are not imported |
+| Export markers `calamus-page-v1` / `calamus_version` | Name | `orfeuscribe-entry-v1` / `orfeuscribe_version`; Calamus exports are not imported |
 
 The Android port was not touched.
 
 ## Made optional or off by default
 
-| Feature | Calamus default | VoiceDraft default |
+| Feature | Calamus default | Orfeu Scribe default |
 | --- | --- | --- |
 | Learn from history (earlier texts sent as style examples) | on | **off** |
 | Live text (extra transcription calls while speaking) | on | **off** |
@@ -77,11 +77,14 @@ the key watcher, the D-Bus contract between app and extension.
 
 ## Missing before the code can be opened
 
-1. **Owner decision and license**, copyright line, contributor terms
+1. **Publication decision**, final copyright attribution and contributor
+   process. The owner approved **GPL-3.0-or-later** for this derivative on
+   2026-10-22; choosing the license does not itself publish the project
    ([LICENSE-DECISION.md](../LICENSE-DECISION.md)).
-2. **Name and organization**: "VoiceDraft" has existing users (see
-   LICENSE-DECISION.md); the provisional app ID assumes a GitHub organization
-   that was not checked.
+2. **Public repository**: the owner selected Orfeu Scribe on 2026-10-22.
+   Identifiers use the existing owner's GitHub namespace; no organization or
+   domain was created. The public repository still needs to be created after
+   release approval. See [IDENTITY.md](IDENTITY.md).
 3. **Visual proof**: private Xvfb screenshots have been generated and reviewed
    in English and pt-BR, light and dark. A real-screen usability session and
    an accessibility pass with a screen reader remain to be done.

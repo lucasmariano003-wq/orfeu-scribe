@@ -46,7 +46,7 @@ class FieldContext:
         self.value = None
         self.done = threading.Event()
         self.want = want
-        threading.Thread(target=self._read, args=(pid, want), name="voicedraft-context", daemon=True).start()
+        threading.Thread(target=self._read, args=(pid, want), name="orfeuscribe-context", daemon=True).start()
 
     def _read(self, pid, want):
         try:
@@ -93,7 +93,7 @@ BUS_XML = f"""<node><interface name="{BUS_NAME}">
 </interface></node>"""
 
 
-class VoiceDraftApplication(Adw.Application):
+class OrfeuScribeApplication(Adw.Application):
     def __init__(self, background=False, config_dir=CONFIG_DIR, history_path=DATA_DIR / HISTORY_FILE):
         super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
         self.background = background
@@ -154,9 +154,9 @@ class VoiceDraftApplication(Adw.Application):
         self.credentials = default_store()
         self.reload_provider()
         self.recorder = Recorder(self.level, self.fail, self.meter)
-        if os.environ.get("VOICEDRAFT_PROOF") == "1":
+        if os.environ.get("ORFEUSCRIBE_PROOF") == "1":
             # Only in an isolated proof session: a synthetic source instead of the microphone.
-            self.recorder.test_source = os.environ.get("VOICEDRAFT_TEST_SOURCE") or None
+            self.recorder.test_source = os.environ.get("ORFEUSCRIBE_TEST_SOURCE") or None
         from .sounds import Chime
         self.chime = Chime()
         self.connection = self.get_dbus_connection()
@@ -192,8 +192,8 @@ class VoiceDraftApplication(Adw.Application):
 
     def do_activate(self):
         if self.window is None:
-            from .window import VoiceDraftWindow
-            self.window = VoiceDraftWindow(self)
+            from .window import OrfeuScribeWindow
+            self.window = OrfeuScribeWindow(self)
         self.window.present()
 
     def _method(self, connection, sender, path, interface, method, parameters, invocation):
@@ -657,7 +657,7 @@ class VoiceDraftApplication(Adw.Application):
                 GLib.idle_add(self._worker_error, generation, str(exc))
             except Exception:  # noqa: BLE001
                 GLib.idle_add(self._worker_error, generation, _("Could not finish the dictation. Try again."))
-        threading.Thread(target=worker, name="voicedraft-dictation", daemon=True).start()
+        threading.Thread(target=worker, name="orfeuscribe-dictation", daemon=True).start()
 
     def _worker_state(self, generation, state):
         if generation == self.generation:
@@ -860,7 +860,7 @@ class VoiceDraftApplication(Adw.Application):
                 GLib.idle_add(self._file_error, generation, str(exc))
             except Exception:  # noqa: BLE001
                 GLib.idle_add(self._file_error, generation)
-        threading.Thread(target=worker, name='voicedraft-file', daemon=True).start()
+        threading.Thread(target=worker, name='orfeuscribe-file', daemon=True).start()
         return True
 
     def _file_update(self, generation, stage, number, position, duration):

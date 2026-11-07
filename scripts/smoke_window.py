@@ -68,7 +68,7 @@ def main(argv):
         display = {"WAYLAND_DISPLAY": wayland, "GDK_BACKEND": "wayland"}
     elif os.environ.get("DISPLAY"):
         display = {"DISPLAY": os.environ["DISPLAY"], "GDK_BACKEND": "x11"}
-    with tempfile.TemporaryDirectory(prefix="voicedraft-smoke-") as name:
+    with tempfile.TemporaryDirectory(prefix="orfeuscribe-smoke-") as name:
         env = isolated_environment(Path(name), language, display)
         env["DBUS_SESSION_BUS_ADDRESS"] = f"unix:path={name}/no-bus"
         return subprocess.run([sys.executable, __file__, "--child", language], cwd=ROOT, env=env).returncode

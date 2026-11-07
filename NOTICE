@@ -1,5 +1,3 @@
-Copyright (C) 2026 Lucas Mariano
-
 Orfeu Scribe — voice dictation for GNOME
 SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -20,3 +18,4 @@ This grant covers the Orfeu Scribe application, its GNOME Shell extension,
 project-owned scripts, documentation and original assets. See LICENSE for
 the complete terms and ATTRIBUTION.md for authorship and provenance.
 External runtime dependencies retain their respective licenses.
+

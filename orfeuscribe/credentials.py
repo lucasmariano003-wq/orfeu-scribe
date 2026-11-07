@@ -4,10 +4,10 @@ Keys are never written to the settings file, the history, logs or error
 messages. Environment variables take precedence, which is how tests, scripts
 and headless setups pass a key without touching the keyring:
 
-    VOICEDRAFT_STT_API_KEY        key for the speech-to-text service
-    VOICEDRAFT_REVISION_API_KEY   key for the revision service (when it differs)
+    ORFEUSCRIBE_STT_API_KEY        key for the speech-to-text service
+    ORFEUSCRIBE_REVISION_API_KEY   key for the revision service (when it differs)
 
-``VOICEDRAFT_SECRET_BACKEND=memory`` replaces the keyring with an in-memory
+``ORFEUSCRIBE_SECRET_BACKEND=memory`` replaces the keyring with an in-memory
 store (tests and screenshots must never touch the real keyring).
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ from .i18n import _
 from .ids import APP_NAME, SECRET_SCHEMA
 
 SLOTS = ("stt", "revision")
-ENVIRONMENT = {"stt": "VOICEDRAFT_STT_API_KEY", "revision": "VOICEDRAFT_REVISION_API_KEY"}
+ENVIRONMENT = {"stt": "ORFEUSCRIBE_STT_API_KEY", "revision": "ORFEUSCRIBE_REVISION_API_KEY"}
 
 
 class SecretError(Exception):
@@ -91,7 +91,7 @@ class UnavailableStore:
 
 
 def default_store():
-    if os.environ.get("VOICEDRAFT_SECRET_BACKEND") == "memory":
+    if os.environ.get("ORFEUSCRIBE_SECRET_BACKEND") == "memory":
         return MemoryStore()
     try:
         return SecretServiceStore()

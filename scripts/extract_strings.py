@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """Extracts translatable strings without GNU gettext tools.
 
-    extract_strings.py            write po/voicedraft.pot and merge it into po/*.po
+    extract_strings.py            write po/orfeuscribe.pot and merge it into po/*.po
     extract_strings.py --check    fail if the template is stale, a translation is
                                   missing, or placeholders differ ({name}, %s)
 
@@ -16,9 +16,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-POT = ROOT / "po" / "voicedraft.pot"
-SOURCES = sorted([*(ROOT / "voicedraft").rglob("*.py")]) + [ROOT / "extension/voicedraft@voicedraft.github.io/extension.js"]
-HEADER = ('msgid ""\nmsgstr ""\n"Project-Id-Version: VoiceDraft\\n"\n"MIME-Version: 1.0\\n"\n'
+POT = ROOT / "po" / "orfeuscribe.pot"
+SOURCES = sorted([*(ROOT / "orfeuscribe").rglob("*.py")]) + [ROOT / "extension/orfeuscribe@lucasmariano003-wq.github.io/extension.js"]
+HEADER = ('msgid ""\nmsgstr ""\n"Project-Id-Version: Orfeu Scribe\\n"\n"MIME-Version: 1.0\\n"\n'
           '"Content-Type: text/plain; charset=UTF-8\\n"\n"Content-Transfer-Encoding: 8bit\\n"\n')
 JS_CALL = re.compile(r"""(?<![\w.$])_\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")\s*\)""")
 PLACEHOLDER = re.compile(r"\{[a-z_]+(?::[^}]*)?\}|%s")
@@ -66,7 +66,7 @@ def quote(text):
 
 
 def render(entries, translations=None, plural_forms=None):
-    out = [HEADER + (f'"Language: {translations["__language__"]}\\n"\n"Language-Team: none\\n"\n"Last-Translator: VoiceDraft contributors\\n"\n"PO-Revision-Date: 2026-10-21 00:00+0000\\n"\n"Plural-Forms: {plural_forms}\\n"\n'
+    out = [HEADER + (f'"Language: {translations["__language__"]}\\n"\n"Language-Team: none\\n"\n"Last-Translator: Orfeu Scribe contributors\\n"\n"PO-Revision-Date: 2026-10-21 00:00+0000\\n"\n"Plural-Forms: {plural_forms}\\n"\n'
                      if translations else "")]
     for msgid, entry in entries.items():
         lines = ["#: " + " ".join(entry["refs"])]
@@ -115,7 +115,7 @@ def check(entries):
     # Only the strings matter: source references move whenever code moves.
     template = set(read_po(POT)[0]) - {"__language__"} if POT.exists() else set()
     if template != set(entries):
-        problems.append("po/voicedraft.pot is stale: run scripts/extract_strings.py")
+        problems.append("po/orfeuscribe.pot is stale: run scripts/extract_strings.py")
     for po in sorted(ROOT.glob("po/*.po")):
         translations, _forms = read_po(po)
         for msgid, entry in entries.items():

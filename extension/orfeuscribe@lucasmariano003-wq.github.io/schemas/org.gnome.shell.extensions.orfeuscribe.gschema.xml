@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <schema id="org.gnome.shell.extensions.voicedraft" path="/org/gnome/shell/extensions/voicedraft/">
+  <schema id="org.gnome.shell.extensions.orfeuscribe" path="/org/gnome/shell/extensions/orfeuscribe/">
     <!-- Every shortcut starts empty: the user chooses free combinations in the app. -->
     <key name="toggle-shortcut" type="as"><default>[]</default><summary>Dictate</summary></key>
     <key name="ask-accelerator" type="as"><default>[]</default><summary>Ask a question</summary></key>
@@ -16,6 +16,6 @@
     <key name="recording-mode" type="s"><default>'toggle'</default><choices><choice value="toggle"/><choice value="hold"/></choices><summary>Press to toggle or hold while speaking</summary></key>
     <key name="fixed-mode" type="s"><default>'auto'</default><choices><choice value="auto"/><choice value="dictation"/><choice value="literal"/><choice value="message"/><choice value="email"/><choice value="prompt"/><choice value="outline"/><choice value="script"/></choices><summary>Writing mode</summary></key>
     <key name="offered-modes" type="as"><default>['dictation', 'literal', 'message', 'email', 'prompt']</default><summary>Modes listed in the panel menu</summary></key>
-    <key name="paused" type="b"><default>false</default><summary>Pause VoiceDraft</summary></key>
+    <key name="paused" type="b"><default>false</default><summary>Pause Orfeu Scribe</summary></key>
   </schema>
 </schemalist>

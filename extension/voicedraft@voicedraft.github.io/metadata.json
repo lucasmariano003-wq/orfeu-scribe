@@ -1,9 +1,0 @@
-{
-  "uuid": "voicedraft@voicedraft.github.io",
-  "name": "VoiceDraft",
-  "description": "Voice dictation into any app, with a speech service you choose. Requires the VoiceDraft app.",
-  "shell-version": ["51"],
-  "settings-schema": "org.gnome.shell.extensions.voicedraft",
-  "gettext-domain": "voicedraft",
-  "version": 1
-}

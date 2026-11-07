@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-UUID = "voicedraft@voicedraft.github.io"
+UUID = "orfeuscribe@lucasmariano003-wq.github.io"
 
 
 def isolated_environment(base: Path, language: str, display: dict) -> dict:
@@ -22,9 +22,9 @@ def isolated_environment(base: Path, language: str, display: dict) -> dict:
     env = {"PATH": os.environ.get("PATH", "/usr/bin"), "HOME": str(base / "home"),
            "XDG_RUNTIME_DIR": str(base / "run"), "XDG_CONFIG_HOME": str(base / "home/.config"),
            "XDG_DATA_HOME": str(base / "home/.local/share"), "XDG_CACHE_HOME": str(base / "home/.cache"),
-           "GSETTINGS_BACKEND": "memory", "VOICEDRAFT_SECRET_BACKEND": "memory",
+           "GSETTINGS_BACKEND": "memory", "ORFEUSCRIBE_SECRET_BACKEND": "memory",
            "GIO_USE_VFS": "local", "GTK_USE_PORTAL": "0",
-           "VOICEDRAFT_SCHEMA_DIR": str(base / "schemas"), "VOICEDRAFT_LOCALE_DIR": str(base / "build/locale"),
+           "ORFEUSCRIBE_SCHEMA_DIR": str(base / "schemas"), "ORFEUSCRIBE_LOCALE_DIR": str(base / "build/locale"),
            "GTK_A11Y": "none", "NO_AT_BRIDGE": "1", "GTK_IM_MODULE": "gtk-im-context-simple",
            "G_DEBUG": "fatal-criticals", "LANG": "C.UTF-8", "LANGUAGE": language, "PYTHONDONTWRITEBYTECODE": "1"}
     env.setdefault("DBUS_SESSION_BUS_ADDRESS", f"unix:path={base}/no-bus")
@@ -40,23 +40,23 @@ def build(language: str):
     gi.require_version("Gtk", "4.0")
     gi.require_version("Adw", "1")
     from gi.repository import Adw, Gio, Gtk
-    from voicedraft import i18n
+    from orfeuscribe import i18n
     i18n.reload(languages=[language])
-    import voicedraft.audio
-    patcher = mock.patch.object(voicedraft.audio, "microphones", return_value=[("Synthetic microphone", None)])
+    import orfeuscribe.audio
+    patcher = mock.patch.object(orfeuscribe.audio, "microphones", return_value=[("Synthetic microphone", None)])
     patcher.start()
     from tests.support import FakeConnection, FakeProvider, FakeSettings, wav
-    from voicedraft import service
-    from voicedraft.config import Config
-    from voicedraft.credentials import MemoryStore
-    from voicedraft.history import History
-    from voicedraft.rescue import RescueStore
-    from voicedraft.vocabulary import parse_vocabulary
+    from orfeuscribe import service
+    from orfeuscribe.config import Config
+    from orfeuscribe.credentials import MemoryStore
+    from orfeuscribe.history import History
+    from orfeuscribe.rescue import RescueStore
+    from orfeuscribe.vocabulary import parse_vocabulary
     if not Gtk.init_check():
         return None, None, None
     home = Path(os.environ["HOME"])
 
-    class Isolated(service.VoiceDraftApplication):
+    class Isolated(service.OrfeuScribeApplication):
         def do_startup(self):
             # Only the toolkit's startup: no settings, D-Bus name, recorder or watcher.
             Adw.Application.do_startup(self)
@@ -101,6 +101,6 @@ def build(language: str):
     app.rescue.save(wav(3), reason="error", message="Could not reach the service. Check the connection and the server URL.",
                     context={"wm_class": "org.gnome.TextEditor"})
     app.last_record = app.history.get(ids[0])
-    from voicedraft.window import VoiceDraftWindow
-    window = VoiceDraftWindow(app)
+    from orfeuscribe.window import OrfeuScribeWindow
+    window = OrfeuScribeWindow(app)
     return app, window, ids

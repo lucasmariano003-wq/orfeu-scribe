@@ -5,13 +5,13 @@ import time
 import unittest
 from unittest.mock import patch
 
-from voicedraft.pipeline import Result, literal_local
-from voicedraft.vocabulary import parse_vocabulary
+from orfeuscribe.pipeline import Result, literal_local
+from orfeuscribe.vocabulary import parse_vocabulary
 from tests.support import GTK, FakeProvider, make_app, pump, wav
 
 if GTK:
-    from voicedraft import service
-    from voicedraft.audio import MicWatch
+    from orfeuscribe import service
+    from orfeuscribe.audio import MicWatch
 
 
 def result(**kwargs):
@@ -31,8 +31,8 @@ class RequestTests(unittest.TestCase):
         def slow(*args, **kwargs):
             time.sleep(1.5)
             raise subprocess.TimeoutExpired(args[0], 1.5)
-        with patch("voicedraft.selection.subprocess.run", side_effect=slow), \
-             patch("voicedraft.context.read", return_value=None):
+        with patch("orfeuscribe.selection.subprocess.run", side_effect=slow), \
+             patch("orfeuscribe.context.read", return_value=None):
             started = time.monotonic()
             app.start()
             self.assertLess(time.monotonic() - started, 0.5)
@@ -43,7 +43,7 @@ class RequestTests(unittest.TestCase):
         app = make_app(self)
         app.request = {"operation": "ask", "selection": "text", "pid": 42}
         app.request_at = time.monotonic()
-        with patch("voicedraft.selection.snapshot", return_value={"pid": 42}) as snapshot:
+        with patch("orfeuscribe.selection.snapshot", return_value={"pid": 42}) as snapshot:
             app.start()
         snapshot.assert_called_once_with(42, "text", "ask")
         self.assertEqual(app.recording_request["snapshot"], {"pid": 42})
@@ -82,7 +82,7 @@ class RequestTests(unittest.TestCase):
             app.context = {"wm_class": wm_class, "title": "x"}
             app.request = {"operation": "dictation", "selection": "", "pid": 99}
             app.request_at = time.monotonic()
-            with patch("voicedraft.context.read") as read:
+            with patch("orfeuscribe.context.read") as read:
                 app.start()
                 app.cancel()
                 read.assert_not_called()
@@ -155,9 +155,9 @@ class DeliveryTests(unittest.TestCase):
         app = make_app(self, silence_stop=True, silence_seconds=2)
         app.start()
         with patch.object(app, "stop") as stop:
-            with patch("voicedraft.service.time.monotonic", return_value=100):
+            with patch("orfeuscribe.service.time.monotonic", return_value=100):
                 app.level(.2)
-            with patch("voicedraft.service.time.monotonic", return_value=102):
+            with patch("orfeuscribe.service.time.monotonic", return_value=102):
                 app.level(0)
             stop.assert_called_once()
 

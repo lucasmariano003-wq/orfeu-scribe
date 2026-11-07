@@ -111,14 +111,14 @@ class FakeProvider:
         self.languages, self.contexts, self.calls = [], [], []
 
     def transcribe(self, audio, lang, keyterms=()):
-        from voicedraft.providers import ProviderError
+        from orfeuscribe.providers import ProviderError
         self.languages.append(lang)
         if self.fail_stt:
             raise ProviderError("Could not reach the service. Check the connection and the server URL.")
         return self.raw
 
     def polish(self, raw, mode, context, vocab, examples=()):
-        from voicedraft.providers import ProviderError
+        from orfeuscribe.providers import ProviderError
         self.contexts.append(dict(context))
         self.calls.append({"raw": raw, "examples": tuple(examples), "context": dict(context), "vocab": vocab})
         if self.fail_polish:
@@ -136,16 +136,16 @@ class FakeProvider:
 
 
 def make_app(test, provider=None, recorder=None, **config):
-    """A VoiceDraftApplication that never registers on D-Bus or touches real settings."""
-    from voicedraft import service
-    from voicedraft.config import Config
-    from voicedraft.history import History
-    from voicedraft.rescue import RescueStore
-    from voicedraft.vocabulary import Vocabulary
+    """A OrfeuScribeApplication that never registers on D-Bus or touches real settings."""
+    from orfeuscribe import service
+    from orfeuscribe.config import Config
+    from orfeuscribe.history import History
+    from orfeuscribe.rescue import RescueStore
+    from orfeuscribe.vocabulary import Vocabulary
     temp = tempfile.TemporaryDirectory()
     test.addCleanup(temp.cleanup)
     root = Path(temp.name)
-    app = service.VoiceDraftApplication(background=True, config_dir=root, history_path=root / "history.db")
+    app = service.OrfeuScribeApplication(background=True, config_dir=root, history_path=root / "history.db")
     app.config = Config(root)
     app.config.data.update(config)
     app.settings = FakeSettings()

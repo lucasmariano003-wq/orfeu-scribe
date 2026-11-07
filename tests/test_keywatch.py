@@ -6,8 +6,8 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from voicedraft.gestures import GestureGate, MODIFIERS, ModifierGesture
-from voicedraft.keywatch import EVENT, GESTURES, STATES, LETTERS, Stream, Watcher, discover
+from orfeuscribe.gestures import GestureGate, MODIFIERS, ModifierGesture
+from orfeuscribe.keywatch import EVENT, GESTURES, STATES, LETTERS, Stream, Watcher, discover
 
 
 def inventory(path, keyboard=True):

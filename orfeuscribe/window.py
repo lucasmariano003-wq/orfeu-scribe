@@ -91,7 +91,7 @@ def seconds(value):
     return _("{value:.1f} s").format(value=value)
 
 
-class VoiceDraftWindow(Adw.ApplicationWindow):
+class OrfeuScribeWindow(Adw.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title=APP_NAME, default_width=960, default_height=780)
         self.set_size_request(360, 520)
@@ -151,7 +151,7 @@ class VoiceDraftWindow(Adw.ApplicationWindow):
         files.append(_("Import History…"), "win.import-history")
         menu.append_section(None, files)
         about = Gio.Menu()
-        about.append(_("About VoiceDraft"), "win.about")
+        about.append(_("About Orfeu Scribe"), "win.about")
         menu.append_section(None, about)
         widget = Gtk.MenuButton(icon_name="open-menu-symbolic", menu_model=menu, primary=True)
         widget.set_tooltip_text(_("Main Menu"))
@@ -166,11 +166,9 @@ class VoiceDraftWindow(Adw.ApplicationWindow):
 
     def _about(self, *_args):
         dialog = Adw.AboutDialog(application_name=APP_NAME, application_icon=APP_ID, version=__version__,
-                                 developer_name=_("VoiceDraft contributors"),
+                                 developer_name=_("Orfeu Scribe contributors"),
                                  comments=_("Voice dictation for GNOME with a speech service you choose."),
-                                 license_type=Gtk.License.CUSTOM,
-                                 license=_("The license has not been chosen yet. See LICENSE-DECISION.md "
-                                           "in the source code."))
+                                 license_type=Gtk.License.GPL_3_0)
         dialog.add_acknowledgement_section(_("Derived from"), ["Calamus"])
         dialog.present(self)
 
@@ -201,7 +199,7 @@ class VoiceDraftWindow(Adw.ApplicationWindow):
         page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=24)
         self.setup_status = Adw.StatusPage(icon_name="network-server-symbolic",
                                            title=_("Set up a speech service"),
-                                           description=_("VoiceDraft sends your recorded audio to a speech-to-text "
+                                           description=_("Orfeu Scribe sends your recorded audio to a speech-to-text "
                                                          "service you choose. Nothing is sent until you set one up."))
         self.setup_status.add_css_class("compact")
         setup_button = Gtk.Button(label=_("Open Settings"), halign=Gtk.Align.CENTER, css_classes=["pill", "suggested-action"])
@@ -528,7 +526,7 @@ class VoiceDraftWindow(Adw.ApplicationWindow):
             suffix = ".md" if format_choice.get_selected() == 0 else ".csv"
             query = self.search.get_text() if scope.get_selected() else ""
             category = ["all", "dictations", "questions"][self.history_filter.get_selected()] if scope.get_selected() else "all"
-            picker = Gtk.FileDialog(title=_("Save History Copy"), initial_name=_("VoiceDraft history") + suffix)
+            picker = Gtk.FileDialog(title=_("Save History Copy"), initial_name=_("Orfeu Scribe history") + suffix)
 
             def save(source, result):
                 try:
@@ -548,7 +546,7 @@ class VoiceDraftWindow(Adw.ApplicationWindow):
         dialog.present(self)
 
     def _choose_import(self, *_args):
-        picker = Gtk.FileDialog(title=_("Import a VoiceDraft Export (.md or .csv)"))
+        picker = Gtk.FileDialog(title=_("Import a Orfeu Scribe Export (.md or .csv)"))
 
         def chosen(source, result):
             try:
@@ -561,7 +559,7 @@ class VoiceDraftWindow(Adw.ApplicationWindow):
             except GLib.Error:
                 pass
             except (OSError, ValueError, TypeError, sqlite3.Error):
-                self.toast(_("Could not import. Choose a file exported by VoiceDraft."))
+                self.toast(_("Could not import. Choose a file exported by Orfeu Scribe."))
         picker.open(self, None, chosen)
 
     # --- Vocabulary --------------------------------------------------------------
@@ -715,7 +713,7 @@ class VoiceDraftWindow(Adw.ApplicationWindow):
         group = Adw.PreferencesGroup(title=_("Text Revision"),
                                      description=_("A language model turns the transcript into clean text, using an "
                                                    "OpenAI-compatible /chat/completions endpoint. Without it, "
-                                                   "VoiceDraft applies spoken commands, your vocabulary and "
+                                                   "Orfeu Scribe applies spoken commands, your vocabulary and "
                                                    "capitalization locally."))
         self.revision_switch = self._switch(_("Revise text with a language model"), "", "revision_enabled", True)
         group.add(self.revision_switch)
@@ -871,7 +869,7 @@ class VoiceDraftWindow(Adw.ApplicationWindow):
     def _shortcuts_group(self):
         group = Adw.PreferencesGroup(title=_("Shortcuts"),
                                      description=_("Shortcuts work in any app through the GNOME Shell extension. "
-                                                   "None is set by default, so VoiceDraft never takes a combination "
+                                                   "None is set by default, so Orfeu Scribe never takes a combination "
                                                    "that something else already uses."))
         self.shortcut_labels = {}
         for key, title, hint in SHORTCUTS:
@@ -1287,7 +1285,7 @@ class VoiceDraftWindow(Adw.ApplicationWindow):
     def _startup_group(self):
         group = Adw.PreferencesGroup(title=_("Startup"))
         row = Adw.SwitchRow(title=_("Start at login"),
-                            subtitle=_("The extension also starts VoiceDraft in the background when GNOME starts."),
+                            subtitle=_("The extension also starts Orfeu Scribe in the background when GNOME starts."),
                             active=self.app.config["autostart"])
         row.connect("notify::active", self._autostart)
         group.add(row)

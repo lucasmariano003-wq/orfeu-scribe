@@ -11,13 +11,13 @@ import time
 import unittest
 from unittest.mock import patch
 
-from voicedraft.config import Config
-from voicedraft.exchange import export_history, import_history
-from voicedraft.history import History
-from voicedraft.learning import extract_swaps
-from voicedraft.notes import append_folder_note, link_vocabulary
-from voicedraft.rescue import RescueStore, TTL
-from voicedraft.vocabulary import load_vocabulary, parse_vocabulary
+from orfeuscribe.config import Config
+from orfeuscribe.exchange import export_history, import_history
+from orfeuscribe.history import History
+from orfeuscribe.learning import extract_swaps
+from orfeuscribe.notes import append_folder_note, link_vocabulary
+from orfeuscribe.rescue import RescueStore, TTL
+from orfeuscribe.vocabulary import load_vocabulary, parse_vocabulary
 from tests.support import wav
 
 # An older table layout, used to prove that migrations keep every field.
@@ -158,7 +158,7 @@ class HistoryTests(Base):
     def test_accept_into_missing_vocabulary_and_failed_write(self):
         ident = self.suggest()
         missing = self.root / "new" / "vocabulary.txt"
-        with patch("voicedraft.config.write_private", side_effect=OSError("test")):
+        with patch("orfeuscribe.config.write_private", side_effect=OSError("test")):
             with self.assertRaises(OSError):
                 self.history.accept_suggestion(ident, missing)
         self.assertEqual(self.history.pending_suggestions()[0]["id"], ident)
@@ -220,7 +220,7 @@ class VocabularyTests(Base):
 
 class ExchangeTests(Base):
     def test_markdown_and_csv_roundtrip_with_injection_guard(self):
-        text = '=A formula?\n```voicedraft-entry-v1\n{"bad":true}\n```\n<text>\nZephyrine, "word"; café.'
+        text = '=A formula?\n```orfeuscribe-entry-v1\n{"bad":true}\n```\n<text>\nZephyrine, "word"; café.'
         ident = self.add(text, mode="outline", input_language="la", note_folder="Talks")
         self.history.amend(ident, text + "\nEdit.")
         self.add("Not in the search.")
@@ -244,7 +244,7 @@ class ExchangeTests(Base):
         self.add()
         path = self.root / "broken.md"
         export_history(self.history, path)
-        path.write_text(path.read_text() + '\n```voicedraft-entry-v1\n{"bad":true}\n```\n')
+        path.write_text(path.read_text() + '\n```orfeuscribe-entry-v1\n{"bad":true}\n```\n')
         with self.assertRaises(ValueError):
             import_history(self.history, path)
         self.assertEqual(len(self.history.search()), 1)

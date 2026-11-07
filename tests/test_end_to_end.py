@@ -13,16 +13,17 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 
-from voicedraft import providers
-from voicedraft.credentials import MemoryStore
+from orfeuscribe import providers
+from orfeuscribe.credentials import MemoryStore
 from tests.fake_openai import serve
 from tests.support import GTK, make_app, pump, wav
 
 if GTK:
     from gi.repository import GLib, Gst
-    from voicedraft.audio import Recorder
+    from orfeuscribe.audio import Recorder
 
 KEY = "sk-e2e-synthetic-key-0000"
 SPOKEN = "let us meet on wednesday afternoon, new paragraph, thank you"
@@ -36,7 +37,7 @@ class EndToEndTests(unittest.TestCase):
         if not Gst.ElementFactory.find("audiotestsrc") or not Gst.ElementFactory.find("level"):
             self.skipTest("audiotestsrc or level is missing")
         self.server = serve()
-        self.addCleanup(self.server.shutdown)
+        self.addCleanup(self.server.close)
         self.server.state.text = SPOKEN
 
     def configured_app(self, revision=True):
@@ -85,7 +86,7 @@ class EndToEndTests(unittest.TestCase):
         row = app.history.search()[0]
         self.assertEqual((row["raw"], row["final"], row["provider"], row["model"]),
                          (SPOKEN, DELIVERED, "127.0.0.1", "fake-chat"))
-        with sqlite3.connect(app.history.path) as db:
+        with closing(sqlite3.connect(app.history.path)) as db:
             dump = json.dumps([list(r) for r in db.execute("SELECT * FROM dictations")])
         self.assertNotIn(KEY, dump)
         self.assertFalse(list(app.config_dir.rglob("*.wav")), "audio is not kept by default")
@@ -125,19 +126,19 @@ class EndToEndTests(unittest.TestCase):
 class CommandLineTests(unittest.TestCase):
     def test_test_audio_command_with_fake_service(self):
         server = serve()
-        self.addCleanup(server.shutdown)
+        self.addCleanup(server.close)
         server.state.text = SPOKEN
         with tempfile.TemporaryDirectory() as name:
             base = Path(name)
-            (base / "config/voicedraft").mkdir(parents=True)
-            (base / "config/voicedraft/settings.json").write_text(json.dumps({
+            (base / "config/orfeuscribe").mkdir(parents=True)
+            (base / "config/orfeuscribe/settings.json").write_text(json.dumps({
                 "stt_base_url": server.url, "stt_model": "fake-transcribe", "revision_model": "fake-chat",
                 "input_language": "en", "understand_intent": False}))
             audio = base / "sample.wav"
             audio.write_bytes(wav(2, 900))
             env = dict(os.environ, XDG_CONFIG_HOME=str(base / "config"), XDG_DATA_HOME=str(base / "data"),
-                       VOICEDRAFT_STT_API_KEY=KEY, VOICEDRAFT_SECRET_BACKEND="memory")
-            run = subprocess.run([sys.executable, "-m", "voicedraft", "--test-audio", str(audio), "--json", "--save",
+                       ORFEUSCRIBE_STT_API_KEY=KEY, ORFEUSCRIBE_SECRET_BACKEND="memory")
+            run = subprocess.run([sys.executable, "-m", "orfeuscribe", "--test-audio", str(audio), "--json", "--save",
                                   "--history", str(base / "cli.db")], cwd=ROOT, env=env, capture_output=True, text=True,
                                  timeout=60)
             self.assertEqual(run.returncode, 0, run.stderr)

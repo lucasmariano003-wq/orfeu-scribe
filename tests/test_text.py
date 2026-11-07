@@ -2,12 +2,12 @@
 import json
 import unittest
 
-from voicedraft.commands import capitalize_line_starts, spoken_commands, structural_commands, render_structure
-from voicedraft.languages import choose_language, language_prefix, system_default
-from voicedraft.modes import GENERAL
-from voicedraft.text import (assist_messages, build_messages, choose_mode, operation_messages, plain_text,
+from orfeuscribe.commands import capitalize_line_starts, spoken_commands, structural_commands, render_structure
+from orfeuscribe.languages import choose_language, language_prefix, system_default
+from orfeuscribe.modes import GENERAL
+from orfeuscribe.text import (assist_messages, build_messages, choose_mode, operation_messages, plain_text,
                              translation_messages)
-from voicedraft.vocabulary import parse_vocabulary
+from orfeuscribe.vocabulary import parse_vocabulary
 
 EMPTY = parse_vocabulary("")
 

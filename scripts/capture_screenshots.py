@@ -93,14 +93,14 @@ def main(argv):
     if "--child" in argv:
         index = argv.index("--child")
         return child(argv[index + 1], Path(argv[index + 2]))
-    if os.environ.get("WAYLAND_DISPLAY") or os.environ.get("VOICEDRAFT_UI_PROOF") != "1" or not os.environ.get("DISPLAY"):
+    if os.environ.get("WAYLAND_DISPLAY") or os.environ.get("ORFEUSCRIBE_UI_PROOF") != "1" or not os.environ.get("DISPLAY"):
         print("Refusing to run outside scripts/prove_ui.sh (isolated Xvfb and D-Bus).", file=sys.stderr)
         return 2
     output = Path(argv[0] if argv else ROOT / "docs/screenshots").resolve()
     output.mkdir(parents=True, exist_ok=True)
     status = 0
     for language in LANGUAGES:
-        with tempfile.TemporaryDirectory(prefix="voicedraft-ui-") as name:
+        with tempfile.TemporaryDirectory(prefix="orfeuscribe-ui-") as name:
             env = isolated_environment(Path(name), language, {"DISPLAY": os.environ["DISPLAY"], "GDK_BACKEND": "x11"})
             # Keep the private bus started by dbus-run-session.
             env["DBUS_SESSION_BUS_ADDRESS"] = os.environ.get("DBUS_SESSION_BUS_ADDRESS", env["DBUS_SESSION_BUS_ADDRESS"])

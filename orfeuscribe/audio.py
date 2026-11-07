@@ -44,7 +44,7 @@ class Recorder:
 
     def start(self, microphone=""):
         self.samples = bytearray()
-        self.pipeline = Gst.Pipeline.new("voicedraft-recording")
+        self.pipeline = Gst.Pipeline.new("orfeuscribe-recording")
         source = None
         if self.test_source:
             source = Gst.parse_bin_from_description(self.test_source, True)

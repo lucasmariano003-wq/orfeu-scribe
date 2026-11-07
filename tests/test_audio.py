@@ -9,19 +9,19 @@ import wave
 from pathlib import Path
 from unittest.mock import patch
 
-from voicedraft.audio import MicWatch, SilenceGate
-from voicedraft.context import fit_to_cursor
-from voicedraft.live import LiveText, tail
-from voicedraft.pipeline import Cancelled
-from voicedraft.sounds import AMPLITUDE, GAP_SECONDS, NOTE_SECONDS, RATE, tone_pcm
-from voicedraft.vocabulary import parse_vocabulary
+from orfeuscribe.audio import MicWatch, SilenceGate
+from orfeuscribe.context import fit_to_cursor
+from orfeuscribe.live import LiveText, tail
+from orfeuscribe.pipeline import Cancelled
+from orfeuscribe.sounds import AMPLITUDE, GAP_SECONDS, NOTE_SECONDS, RATE, tone_pcm
+from orfeuscribe.vocabulary import parse_vocabulary
 from tests.support import GTK, FakeProvider
 
 if GTK:
     from gi.repository import GLib, Gst
-    from voicedraft.audio import Recorder
-    from voicedraft.media import audio_chunks, transcribe_file
-    from voicedraft.sounds import Chime
+    from orfeuscribe.audio import Recorder
+    from orfeuscribe.media import audio_chunks, transcribe_file
+    from orfeuscribe.sounds import Chime
 
 SECOND = b"\x10\x00" * 16000
 
@@ -218,7 +218,7 @@ class GStreamerTests(unittest.TestCase):
 
         def generator(*_args):
             yield from [(b"wav", 0, 2, 4), (b"wav", 2, 2, 4)]
-        with patch("voicedraft.media.audio_chunks", side_effect=generator):
+        with patch("orfeuscribe.media.audio_chunks", side_effect=generator):
             result = transcribe_file(provider, "a.wav", "dictation", parse_vocabulary(""))
         self.assertEqual(result.action, "file")
         self.assertIn("00:00:02 — Part 2", result.final)

@@ -39,7 +39,7 @@ def append_note(text, context, directory, now=None, *, heading="Inbox"):
             header = f'# {heading} — {now:%Y-%m-%d}\n\n' if created else ''
             size = os.fstat(stream.fileno()).st_size
             separator = '\n' if size and os.pread(stream.fileno(), 1, size - 1) != b'\n' else ''
-            app = ' '.join(context.get('wm_class', '').split()) or 'VoiceDraft'
+            app = ' '.join(context.get('wm_class', '').split()) or 'Orfeu Scribe'
             body = text.strip().replace('\x00', '').replace('\n', '\n  ')
             stream.write(header + separator + f'- {now:%H:%M} · {app}: {body}\n')
             stream.flush()

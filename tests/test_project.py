@@ -10,9 +10,9 @@ import unittest
 import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
-from voicedraft import config, ids
-from voicedraft.config import Config
-from voicedraft.desktop import desktop_entry
+from orfeuscribe import config, ids
+from orfeuscribe.config import Config
+from orfeuscribe.desktop import desktop_entry
 
 ROOT = Path(__file__).resolve().parent.parent
 EXTENSION = ROOT / "extension" / ids.EXTENSION_UUID
@@ -30,15 +30,15 @@ class SeparationTests(unittest.TestCase):
         for value in (ids.APP_ID, ids.BUS_NAME, ids.BUS_PATH, ids.EXTENSION_UUID, ids.SCHEMA_ID, ids.SLUG,
                       ids.SECRET_SCHEMA, str(config.CONFIG_DIR), str(config.DATA_DIR)):
             self.assertNotIn("calamus", value.lower())
-        self.assertTrue(str(config.CONFIG_DIR).endswith("/voicedraft"))
+        self.assertTrue(str(config.CONFIG_DIR).endswith("/orfeuscribe"))
         schema, _keys = schema_keys()
-        self.assertEqual((schema.get("id"), schema.get("path")), (ids.SCHEMA_ID, "/org/gnome/shell/extensions/voicedraft/"))
+        self.assertEqual((schema.get("id"), schema.get("path")), (ids.SCHEMA_ID, "/org/gnome/shell/extensions/orfeuscribe/"))
 
     def test_extension_matches_the_service(self):
         source = (EXTENSION / "extension.js").read_text()
         self.assertIn(f"const BUS = '{ids.BUS_NAME}';", source)
         self.assertIn(f"const PATH = '{ids.BUS_PATH}';", source)
-        self.assertIn("/.local/bin/voicedraft", source)
+        self.assertIn("/.local/bin/orfeuscribe", source)
         metadata = json.loads((EXTENSION / "metadata.json").read_text())
         self.assertEqual((metadata["uuid"], metadata["settings-schema"], metadata["gettext-domain"]),
                          (ids.EXTENSION_UUID, ids.SCHEMA_ID, ids.GETTEXT_DOMAIN))
@@ -51,7 +51,7 @@ class SeparationTests(unittest.TestCase):
             self.assertIn(name, keys)
 
     def test_service_xml_and_extension_xml_agree(self):
-        from voicedraft.service import BUS_XML
+        from orfeuscribe.service import BUS_XML
         source = (EXTENSION / "extension.js").read_text()
         for kind, name in re.findall(r'<(method|signal) name="(\w+)"', source):
             self.assertIn(f'<{kind} name="{name}"', BUS_XML)
@@ -78,8 +78,8 @@ class DefaultTests(unittest.TestCase):
             self.assertFalse(list(Path(name).iterdir()), "reading settings creates no file")
 
     def test_desktop_entry(self):
-        entry = desktop_entry(launcher="/tmp/a b/voicedraft")
-        self.assertIn('Exec="/tmp/a b/voicedraft"', entry)
+        entry = desktop_entry(launcher="/tmp/a b/orfeuscribe")
+        self.assertIn('Exec="/tmp/a b/orfeuscribe"', entry)
         self.assertIn(f"Icon={ids.APP_ID}", entry)
         self.assertIn("Comment[pt_BR]=", entry)
         self.assertNotIn("Autostart", entry)
@@ -93,7 +93,7 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(blocking, [], "\n".join(f"{p}:{l} {r}: {t!r}" for r, p, l, t in blocking))
 
     def test_prompts_and_interface_carry_no_personal_style(self):
-        from voicedraft import text
+        from orfeuscribe import text
         joined = " ".join(str(value) for value in vars(text).values() if isinstance(value, str))
         for word in ("Padre", "homilia", "secretário", "Livro", "Grok", "Hermes"):
             self.assertNotIn(word, joined)
@@ -115,17 +115,17 @@ class TranslationTests(unittest.TestCase):
                 self.assertEqual(catalog.gettext("Translate into: %s"), "Traduzir para: %s")
                 self.assertEqual(catalog.ngettext("{count} term saved.", "{count} terms saved.", 1), "{count} termo salvo.")
                 self.assertEqual(catalog.ngettext("{count} term saved.", "{count} terms saved.", 3), "{count} termos salvos.")
-            from voicedraft import i18n
+            from orfeuscribe import i18n
             try:
                 i18n.reload(Path(name) / "locale", ["pt_BR"])
-                from voicedraft import modes
+                from orfeuscribe import modes
                 self.assertEqual(modes.title("prompt"), "Instrução para IA")
                 self.assertEqual(i18n.ngettext("{count} entry added.", "{count} entries added.", 2), "{count} entradas adicionadas.")
             finally:
                 i18n.reload(languages=["en"])
 
     def test_interface_is_english_without_a_catalog(self):
-        from voicedraft import i18n, modes
+        from orfeuscribe import i18n, modes
         i18n.reload(Path("/nonexistent"), ["pt_BR"])
         try:
             self.assertEqual(modes.title("prompt"), "AI instruction")

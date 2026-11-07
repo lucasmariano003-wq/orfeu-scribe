@@ -3,8 +3,8 @@
 
 Usage: compile_translations.py [OUTPUT_ROOT]
 
-Writes OUTPUT_ROOT/locale/<lang>/LC_MESSAGES/voicedraft.mo and
-OUTPUT_ROOT/extension/<uuid>/locale/<lang>/LC_MESSAGES/voicedraft.mo.
+Writes OUTPUT_ROOT/locale/<lang>/LC_MESSAGES/orfeuscribe.mo and
+OUTPUT_ROOT/extension/<uuid>/locale/<lang>/LC_MESSAGES/orfeuscribe.mo.
 OUTPUT_ROOT defaults to the repository. The built-in compiler needs no GNU
 gettext tools; tests/test_i18n.py checks its output with Python's gettext.
 """
@@ -16,8 +16,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-UUID = "voicedraft@voicedraft.github.io"
-DOMAIN = "voicedraft"
+UUID = "orfeuscribe@lucasmariano003-wq.github.io"
+DOMAIN = "orfeuscribe"
 
 
 def parse_po(path):

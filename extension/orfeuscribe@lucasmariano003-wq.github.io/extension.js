@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -9,8 +10,8 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
-const BUS = 'io.github.voicedraft.VoiceDraft.Service';
-const PATH = '/io/github/voicedraft/VoiceDraft/Service';
+const BUS = 'io.github.lucasmariano003_wq.OrfeuScribe.Service';
+const PATH = '/io/github/lucasmariano003_wq/OrfeuScribe/Service';
 const XML = `<node><interface name="${BUS}">
 <method name="Start"/><method name="Stop"/><method name="Toggle"/><method name="Cancel"/><method name="Open"/>
 <method name="SetRequest"><arg type="s" direction="in"/><arg type="s" direction="in"/><arg type="i" direction="in"/></method>
@@ -51,7 +52,7 @@ const fill = (text, value) => text.replace('%s', value);
 const SHORTCUTS = [['edit-shortcut', 'edit'], ['ask-accelerator', 'ask'], ['reply-shortcut', 'reply'],
     ['translate-accelerator', 'translation']];
 
-export default class VoiceDraftExtension extends Extension {
+export default class OrfeuScribeExtension extends Extension {
     enable() {
         this._alive = true;
         this._timers = new Set();
@@ -62,10 +63,10 @@ export default class VoiceDraftExtension extends Extension {
         this._seat = global.stage.get_context().get_backend().get_default_seat();
         this._keyboard = this._seat.create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
         this._clipboard = St.Clipboard.get_default();
-        this._panel = new PanelMenu.Button(0.0, 'VoiceDraft');
-        this._panel.add_child(new St.Icon({gicon: Gio.icon_new_for_string(`${this.path}/voicedraft-symbolic.svg`),
+        this._panel = new PanelMenu.Button(0.0, 'Orfeu Scribe');
+        this._panel.add_child(new St.Icon({gicon: Gio.icon_new_for_string(`${this.path}/orfeuscribe-symbolic.svg`),
             style_class: 'system-status-icon'}));
-        this._panel.menu.addAction(_('Open VoiceDraft'), () => this._open());
+        this._panel.menu.addAction(_('Open Orfeu Scribe'), () => this._open());
         this._modeMenu = new PopupMenu.PopupSubMenuMenuItem(_('Mode'));
         this._panel.menu.addMenuItem(this._modeMenu);
         this._languageMenu = new PopupMenu.PopupSubMenuMenuItem(_('Translate into'));
@@ -76,7 +77,13 @@ export default class VoiceDraftExtension extends Extension {
         this._panel.menu.addMenuItem(this._pause);
         this._panel.menu.addAction(_('Cancel dictation'), () => this._call('Cancel'));
         Main.panel.addToStatusArea(this.uuid, this._panel);
-        this._pill = new St.BoxLayout({style_class: 'voicedraft-pill', reactive: true, can_focus: false, opacity: 0, visible: false});
+        this._pill = new St.BoxLayout({style_class: 'orfeuscribe-pill', reactive: true, can_focus: false, opacity: 0, visible: false});
+        const pill = this._pill;
+        pill.connect('destroy', () => {
+            // Shell shutdown can destroy UI actors before disconnecting D-Bus.
+            if (this._pill === pill)
+                this._pill = null;
+        });
         this._pill.connect('button-release-event', () => {
             if (this._operation === 'translation' && this._state === 'listening') {
                 const languages = this._settings.get_strv('translation-languages');
@@ -86,29 +93,29 @@ export default class VoiceDraftExtension extends Extension {
             return Clutter.EVENT_STOP;
         });
         this._pill.set_pivot_point(0.5, 0.5);
-        this._icon = new St.Icon({gicon: Gio.icon_new_for_string(`${this.path}/voicedraft-symbolic.svg`),
-            style_class: 'voicedraft-pill-icon', y_align: Clutter.ActorAlign.CENTER});
+        this._icon = new St.Icon({gicon: Gio.icon_new_for_string(`${this.path}/orfeuscribe-symbolic.svg`),
+            style_class: 'orfeuscribe-pill-icon', y_align: Clutter.ActorAlign.CENTER});
         this._pill.add_child(this._icon);
-        this._label = new St.Label({text: _('Listening…'), style_class: 'voicedraft-pill-label', y_align: Clutter.ActorAlign.CENTER});
+        this._label = new St.Label({text: _('Listening…'), style_class: 'orfeuscribe-pill-label', y_align: Clutter.ActorAlign.CENTER});
         this._pill.add_child(this._label);
-        const waves = new St.BoxLayout({style_class: 'voicedraft-waves', y_align: Clutter.ActorAlign.CENTER});
+        const waves = new St.BoxLayout({style_class: 'orfeuscribe-waves', y_align: Clutter.ActorAlign.CENTER});
         this._bars = [];
         for (let i = 0; i < 7; i++) {
-            const bar = new St.Widget({style_class: 'voicedraft-wave', height: 12, y_align: Clutter.ActorAlign.CENTER});
+            const bar = new St.Widget({style_class: 'orfeuscribe-wave', height: 12, y_align: Clutter.ActorAlign.CENTER});
             waves.add_child(bar);
             this._bars.push(bar);
         }
         this._waves = waves;
         this._pill.add_child(waves);
-        this._elapsed = new St.Label({text: '0:00', style_class: 'voicedraft-pill-time', y_align: Clutter.ActorAlign.CENTER});
+        this._elapsed = new St.Label({text: '0:00', style_class: 'orfeuscribe-pill-time', y_align: Clutter.ActorAlign.CENTER});
         this._pill.add_child(this._elapsed);
         // Revert to transcript: only on the "done" pill, right after a paste.
-        this._rawButton = new St.Button({label: _('Transcript'), style_class: 'voicedraft-pill-button', can_focus: false,
+        this._rawButton = new St.Button({label: _('Transcript'), style_class: 'orfeuscribe-pill-button', can_focus: false,
             reactive: true, visible: false, y_align: Clutter.ActorAlign.CENTER});
         this._rawButton.connect('clicked', () => this._revertToRaw('button'));
         this._pill.add_child(this._rawButton);
         // No dictation is lost: on the error pill, Recover transcribes the kept audio again.
-        this._recoverButton = new St.Button({label: _('Recover'), style_class: 'voicedraft-pill-button', can_focus: false,
+        this._recoverButton = new St.Button({label: _('Recover'), style_class: 'orfeuscribe-pill-button', can_focus: false,
             reactive: true, visible: false, y_align: Clutter.ActorAlign.CENTER});
         this._recoverButton.connect('clicked', () => this._recover());
         this._pill.add_child(this._recoverButton);
@@ -154,7 +161,7 @@ export default class VoiceDraftExtension extends Extension {
             if (!this._alive)
                 return;
             if (error) {
-                this._error(_('VoiceDraft service unavailable'));
+                this._error(_('Orfeu Scribe service unavailable'));
                 return;
             }
             this._proxySignals = [
@@ -216,13 +223,13 @@ export default class VoiceDraftExtension extends Extension {
     _spawn(background) {
         this._lastWake = GLib.get_monotonic_time();
         try {
-            const args = [`${GLib.get_home_dir()}/.local/bin/voicedraft`];
+            const args = [`${GLib.get_home_dir()}/.local/bin/orfeuscribe`];
             if (background)
                 args.push('--background');
             const process = Gio.Subprocess.new(args, Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_SILENCE);
             process.wait_async(null, () => {});
         } catch (_e) {
-            this._error(_('VoiceDraft is not installed. Run its install.sh.'));
+            this._error(_('Orfeu Scribe is not installed. Run its install.sh.'));
         }
     }
 
@@ -234,6 +241,8 @@ export default class VoiceDraftExtension extends Extension {
     }
 
     _sync() {
+        if (!this._alive)
+            return;
         this._watcherReady();
         if (!this._proxy?.g_name_owner) {
             this._held = false;
@@ -249,14 +258,14 @@ export default class VoiceDraftExtension extends Extension {
     _call(method, callback = null) {
         if (!this._proxy?.g_name_owner) {
             this._spawn(true);
-            this._error(_('VoiceDraft is starting. Try again.'));
+            this._error(_('Orfeu Scribe is starting. Try again.'));
             return;
         }
         this._proxy[`${method}Remote`]((_result, error) => {
             if (!this._alive)
                 return;
             if (error)
-                this._error(_('VoiceDraft service unavailable. Open VoiceDraft.'));
+                this._error(_('Orfeu Scribe service unavailable. Open Orfeu Scribe.'));
             else
                 callback?.();
         });
@@ -413,29 +422,29 @@ export default class VoiceDraftExtension extends Extension {
         this._closeCard();
         Main.wm.addKeybinding('card-close-shortcut', this._settings, Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
             Shell.ActionMode.NORMAL, () => this._closeCard());
-        const card = this._card = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, style_class: 'voicedraft-card',
+        const card = this._card = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, style_class: 'orfeuscribe-card',
             reactive: true, can_focus: false});
         const interfaceSettings = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
         if (interfaceSettings.get_string('color-scheme') === 'prefer-dark') card.add_style_class_name('dark');
-        const head = new St.BoxLayout({style_class: 'voicedraft-card-head'});
-        head.add_child(new St.Label({text: _('Answer'), style_class: 'voicedraft-card-title', y_align: Clutter.ActorAlign.CENTER}));
+        const head = new St.BoxLayout({style_class: 'orfeuscribe-card-head'});
+        head.add_child(new St.Label({text: _('Answer'), style_class: 'orfeuscribe-card-title', y_align: Clutter.ActorAlign.CENTER}));
         if (data.note)
-            head.add_child(new St.Label({text: data.note, style_class: 'voicedraft-card-note', x_expand: true,
+            head.add_child(new St.Label({text: data.note, style_class: 'orfeuscribe-card-note', x_expand: true,
                 x_align: Clutter.ActorAlign.END, y_align: Clutter.ActorAlign.CENTER}));
         card.add_child(head);
-        const scroll = new St.ScrollView({style_class: 'voicedraft-card-scroll', overlay_scrollbars: true});
+        const scroll = new St.ScrollView({style_class: 'orfeuscribe-card-scroll', overlay_scrollbars: true});
         const content = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL});
-        const body = new St.Label({text: data.text, style_class: 'voicedraft-card-body'});
+        const body = new St.Label({text: data.text, style_class: 'orfeuscribe-card-body'});
         body.clutter_text.line_wrap = true;
         body.clutter_text.ellipsize = 0;
         content.add_child(body);
         scroll.set_child(content);
         card.add_child(scroll);
-        const actions = new St.BoxLayout({style_class: 'voicedraft-card-actions', x_align: Clutter.ActorAlign.END});
+        const actions = new St.BoxLayout({style_class: 'orfeuscribe-card-actions', x_align: Clutter.ActorAlign.END});
         for (const [title, style, callback] of [
-            [_('Close'), 'voicedraft-card-button flat', () => this._closeCard()],
-            [_('Copy'), 'voicedraft-card-button', () => this._clipboard.set_text(St.ClipboardType.CLIPBOARD, data.text)],
-            [_('Insert at Cursor'), 'voicedraft-card-button suggested', () => { this._deliver(data.text); this._closeCard(); }]]) {
+            [_('Close'), 'orfeuscribe-card-button flat', () => this._closeCard()],
+            [_('Copy'), 'orfeuscribe-card-button', () => this._clipboard.set_text(St.ClipboardType.CLIPBOARD, data.text)],
+            [_('Insert at Cursor'), 'orfeuscribe-card-button suggested', () => { this._deliver(data.text); this._closeCard(); }]]) {
             const widget = new St.Button({label: title, style_class: style, can_focus: true});
             widget.connect('clicked', callback);
             actions.add_child(widget);
@@ -583,8 +592,14 @@ export default class VoiceDraftExtension extends Extension {
         this._animationGeneration = (this._animationGeneration ?? 0) + 1;
         if (!this._pill)
             return;
-        this._pill.ease({opacity: 0, scale_x: 0.96, scale_y: 0.96, duration: 220, mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-            onComplete: () => this._pill?.hide()});
+        const pill = this._pill;
+        pill.ease({opacity: 0, scale_x: 0.96, scale_y: 0.96, duration: 220, mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+            onComplete: () => {
+                // Destroying an actor can finish its animation synchronously.
+                // A disabled/reloaded extension must not access that actor.
+                if (this._alive && this._pill === pill)
+                    pill.hide();
+            }});
     }
 
     _error(message) {
@@ -734,7 +749,7 @@ export default class VoiceDraftExtension extends Extension {
     }
 
     _deviceChanged(device) {
-        // VoiceDraft's own keys (paste, Ctrl+Z) do not count.
+        // Orfeu Scribe's own keys (paste, Ctrl+Z) do not count.
         if (!this._revert || GLib.get_monotonic_time() < (this._ownKeysUntil ?? 0))
             return;
         if (device?.get_device_type() === Clutter.InputDeviceType.KEYBOARD_DEVICE)
@@ -863,8 +878,10 @@ export default class VoiceDraftExtension extends Extension {
         this._settings.disconnect(this._settingsId);
         Main.layoutManager.disconnect(this._monitorId);
         Main.sessionMode.disconnect(this._sessionId);
-        Main.layoutManager.removeChrome(this._pill);
-        this._pill.destroy();
+        if (this._pill) {
+            Main.layoutManager.removeChrome(this._pill);
+            this._pill.destroy();
+        }
         this._panel.destroy();
         this._proxy = this._panel = this._pill = this._keyboard = this._seat = null;
         this._settings = this._target = this._bars = null;

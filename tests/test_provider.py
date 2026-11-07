@@ -6,12 +6,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from voicedraft import providers
-from voicedraft.config import Config, valid_endpoint
-from voicedraft.credentials import ENVIRONMENT, MemoryStore, api_key
-from voicedraft.providers import ProviderError, Unconfigured
-from voicedraft.providers.openai_compat import HttpClient, OpenAIReviser, OpenAITranscriber, clean_terms, hint_style
-from voicedraft.vocabulary import parse_vocabulary
+from orfeuscribe import providers
+from orfeuscribe.config import Config, valid_endpoint
+from orfeuscribe.credentials import ENVIRONMENT, MemoryStore, api_key
+from orfeuscribe.providers import ProviderError, Unconfigured
+from orfeuscribe.providers.openai_compat import HttpClient, OpenAIReviser, OpenAITranscriber, clean_terms, hint_style
+from orfeuscribe.vocabulary import parse_vocabulary
 from tests.fake_openai import SECRET_ECHO, serve
 from tests.support import wav
 
@@ -21,7 +21,7 @@ KEY = "sk-test-not-a-real-key-123"
 class FakeServerCase(unittest.TestCase):
     def setUp(self):
         self.server = serve()
-        self.addCleanup(self.server.shutdown)
+        self.addCleanup(self.server.close)
         self.state = self.server.state
 
     def fields(self, index=-1):
@@ -29,6 +29,14 @@ class FakeServerCase(unittest.TestCase):
 
 
 class TranscriberTests(FakeServerCase):
+    def test_local_endpoint_bypasses_environment_proxy(self):
+        with patch.dict(os.environ, {"http_proxy": "http://127.0.0.1:1",
+                                     "HTTP_PROXY": "http://127.0.0.1:1",
+                                     "no_proxy": "", "NO_PROXY": ""}):
+            client = OpenAITranscriber(self.server.url, "local", key=lambda: KEY)
+            self.assertEqual(client.transcribe(wav(1)), self.state.text)
+        self.assertEqual(self.state.authorizations, ["Bearer " + KEY])
+
     def test_gpt_transcribe_uses_languages_and_keywords(self):
         stt = OpenAITranscriber(self.server.url, "gpt-transcribe", key=lambda: KEY)
         self.assertEqual(stt.transcribe(wav(1), "pt", ("Zephyrine", "AC-42", "bad<term>", "x" * 60)),

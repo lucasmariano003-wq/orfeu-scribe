@@ -37,7 +37,7 @@ def test_audio(args):
         history = History(Path(args.history)) if args.history else History(DATA_DIR / FILENAME)
         language = args.language or config["input_language"]
         result = run_pipeline(provider, path.read_bytes(), args.mode,
-            {"wm_class": "voicedraft-cli", "title": path.name}, load_vocabulary(config.directory / VOCABULARY),
+            {"wm_class": "orfeuscribe-cli", "title": path.name}, load_vocabulary(config.directory / VOCABULARY),
             history=history, learn_from_history=config["learn_from_history"],
             understand_intent=config["understand_intent"], operation=args.operation,
             language=args.target_language, input_language=language, default_language=config["input_language"],
@@ -45,7 +45,7 @@ def test_audio(args):
         output = result.as_dict()
         output["audio_seconds"] = seconds
         if args.save:
-            output["history_id"] = history.add(app="voicedraft-cli", title=path.name, **result.as_dict())
+            output["history_id"] = history.add(app="orfeuscribe-cli", title=path.name, **result.as_dict())
         if args.show_prompt:
             output["prompt"] = prompts[0] if prompts else []
         if args.json:
@@ -116,8 +116,8 @@ def main():
     os.umask(0o077)
     from .languages import LANGUAGES
     from .modes import MODES
-    parser = argparse.ArgumentParser(prog="voicedraft", description="VoiceDraft — voice dictation for GNOME")
-    parser.add_argument("--version", action="version", version=f"VoiceDraft {__version__}")
+    parser = argparse.ArgumentParser(prog="orfeuscribe", description="Orfeu Scribe — voice dictation for GNOME")
+    parser.add_argument("--version", action="version", version=f"Orfeu Scribe {__version__}")
     parser.add_argument("--background", action="store_true", help="start the service without opening the window")
     parser.add_argument("--test-audio", metavar="FILE.wav",
                         help="transcribe and revise a WAV with the configured service, without recording or pasting")
@@ -128,7 +128,7 @@ def main():
     parser.add_argument("--transcribe", metavar="FILE", help="transcribe an audio or video file into the history")
     parser.add_argument("--export", metavar="HISTORY.md|HISTORY.csv", help="export the history to a private file")
     parser.add_argument("--import", dest="import_file", metavar="HISTORY.md|HISTORY.csv",
-                        help="add entries from a VoiceDraft export")
+                        help="add entries from a Orfeu Scribe export")
     parser.add_argument("--search", default="", help="export only entries containing these words")
     parser.add_argument("--json", action="store_true", help="print results as JSON")
     parser.add_argument("--show-prompt", action="store_true",
@@ -141,8 +141,8 @@ def main():
     if args.export or args.import_file or (args.transcribe and args.history):
         return history_command(args)
     try:
-        from .service import VoiceDraftApplication
-        app = VoiceDraftApplication(background=args.background)
+        from .service import OrfeuScribeApplication
+        app = OrfeuScribeApplication(background=args.background)
         arguments = [sys.argv[0], *(["--background"] if args.background else [])]
         if args.transcribe:
             arguments.extend(['--transcribe', str(Path(args.transcribe).resolve()), '--mode', args.mode])
@@ -150,7 +150,7 @@ def main():
                 arguments.extend(['--language', args.language])
         return app.run(arguments)
     except (ImportError, ValueError):
-        print(_("VoiceDraft needs the system Python with GTK 4, libadwaita and GStreamer. "
+        print(_("Orfeu Scribe needs the system Python with GTK 4, libadwaita and GStreamer. "
                 "Start it from the installed launcher."), file=sys.stderr)
         return 1
 

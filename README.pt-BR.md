@@ -1,16 +1,16 @@
-# VoiceDraft
+# Orfeu Scribe
 
 *English: [README.md](README.md)*
 
 Ditado por voz para o GNOME. Aperte um atalho em qualquer aplicativo, fale,
-aperte de novo: o VoiceDraft envia a gravação a um serviço de transcrição que
+aperte de novo: o Orfeu Scribe envia a gravação a um serviço de transcrição que
 **você** configura, revisa a transcrição com um modelo de linguagem (se você
 quiser) e cola o resultado no cursor. Cada ditado fica num histórico local,
 com a transcrição original.
 
-> **Estado: versão de avaliação privada (0.1.0).** Não publicada e ainda sem
-> licença (veja [LICENSE-DECISION.md](LICENSE-DECISION.md)). O nome
-> "VoiceDraft" é provisório. O que foi e o que não foi verificado está em
+> **Estado: versão de avaliação privada (0.1.0).** Não publicada. Licenciada sob
+> [GPL v3 ou posterior](LICENSE), conforme [LICENSE-DECISION.md](LICENSE-DECISION.md). O nome
+> O nome do projeto é **Orfeu Scribe**. O que foi e o que não foi verificado está em
 > [Compatibilidade](#compatibilidade) e [Limitações](#limitações).
 
 ## Recursos
@@ -44,7 +44,7 @@ com a transcrição original.
 
 - Linux com **GNOME Shell 51** para a extensão (a única versão declarada em
   `metadata.json`; veja Compatibilidade). Sem a extensão, ainda dá para ditar
-  na janela do VoiceDraft e copiar o resultado.
+  na janela do Orfeu Scribe e copiar o resultado.
 - Python 3 do sistema com **PyGObject**, **GTK 4**, **libadwaita ≥ 1.6** e
   **GStreamer 1.x** com os plugins base e good (`autoaudiosrc`,
   `audioconvert`, `audioresample`, `level`, `appsink`, `uridecodebin`).
@@ -58,20 +58,20 @@ No Arch Linux: `gtk4 libadwaita python-gobject gst-plugins-base gst-plugins-good
 ## Instalação
 
 ```sh
-git clone <repositório> voicedraft && cd voicedraft
+git clone <repositório> orfeuscribe && cd orfeuscribe
 ./install.sh --dry-run          # mostra o que seria escrito
 ./install.sh                    # instala para o usuário atual
 ```
 
-O instalador copia o aplicativo para `~/.local/lib/voicedraft`, um lançador
-para `~/.local/bin/voicedraft`, a extensão para
-`~/.local/share/gnome-shell/extensions/voicedraft@voicedraft.github.io`, além
+O instalador copia o aplicativo para `~/.local/lib/orfeuscribe`, um lançador
+para `~/.local/bin/orfeuscribe`, a extensão para
+`~/.local/share/gnome-shell/extensions/orfeuscribe@lucasmariano003-wq.github.io`, além
 de uma entrada de menu e ícones. Ele **não** ativa a extensão, não inicia o
 serviço e não liga a inicialização automática. Depois, saia e entre de novo na
 sessão e execute:
 
 ```sh
-gnome-extensions enable voicedraft@voicedraft.github.io
+gnome-extensions enable orfeuscribe@lucasmariano003-wq.github.io
 ```
 
 `./install.sh --home PASTA` instala em outra pasta (útil para experimentar).
@@ -80,7 +80,7 @@ histórico e vocabulário; `./uninstall.sh --purge` remove também esses dados.
 
 ## Primeira execução
 
-1. Abra o **VoiceDraft**. Sem serviço configurado, a página Ditado mostra
+1. Abra o **Orfeu Scribe**. Sem serviço configurado, a página Ditado mostra
    *Configure um serviço de fala*, e nada é enviado.
 2. **Configurações → Serviço de Transcrição:** informe a URL do servidor e o
    modelo e aplique sua chave de API (guardada no chaveiro). *Preencher Padrões
@@ -92,8 +92,8 @@ histórico e vocabulário; `./uninstall.sh --purge` remove também esses dados.
    vem definida, para não colidir com seus atalhos).
 5. Dite. O resultado é colado no cursor e salvo no **Histórico**.
 
-As chaves também podem vir do ambiente: `VOICEDRAFT_STT_API_KEY` e
-`VOICEDRAFT_REVISION_API_KEY` têm precedência sobre o chaveiro.
+As chaves também podem vir do ambiente: `ORFEUSCRIBE_STT_API_KEY` e
+`ORFEUSCRIBE_REVISION_API_KEY` têm precedência sobre o chaveiro.
 
 ## Configurar um serviço
 
@@ -112,7 +112,7 @@ o vocabulário e a língua chegam ao serviço de fala: `keywords[]` e
 servidores no estilo Whisper. Detalhes e fontes:
 [docs/PROVIDERS.md](docs/PROVIDERS.md).
 
-Chamadas a um serviço pago custam dinheiro. O VoiceDraft faz uma chamada de
+Chamadas a um serviço pago custam dinheiro. O Orfeu Scribe faz uma chamada de
 transcrição por ditado (mais com *Texto ao vivo* ou *Entregar em partes*) e uma
 de revisão (duas, se a guarda precisar refazer).
 
@@ -125,14 +125,14 @@ de revisão (duas, se a guarda precisar refazer).
   como exemplos de estilo (*Aprender com o histórico*) e até 3.000 caracteres
   da conversa visível (*Responder com o contexto da conversa*).
 - **Fica neste computador:** o histórico em
-  `~/.local/share/voicedraft/history.db` (permissões privadas; para sempre por
+  `~/.local/share/orfeuscribe/history.db` (permissões privadas; para sempre por
   padrão, ou pelo número de dias que você definir), áudio só se *Guardar o áudio
   dos últimos ditados* for maior que 0, áudio de ditados com falha ou cancelados
-  por 24 horas em `~/.local/share/voicedraft/rescue/`, configurações em
-  `~/.config/voicedraft/settings.json`, vocabulário em
-  `~/.config/voicedraft/vocabulary.txt` e chaves de API no chaveiro.
+  por 24 horas em `~/.local/share/orfeuscribe/rescue/`, configurações em
+  `~/.config/orfeuscribe/settings.json`, vocabulário em
+  `~/.config/orfeuscribe/vocabulary.txt` e chaves de API no chaveiro.
 - As mensagens de erro nunca trazem respostas do servidor nem chaves. O
-  VoiceDraft não tem telemetria.
+  Orfeu Scribe não tem telemetria.
 - Os **gestos de teclas físicas**, opcionais, leem `/dev/input` diretamente e
   exigem participar do grupo `input`, uma permissão ampla; vêm desligados.
 
@@ -154,27 +154,32 @@ Ideias: …" acrescenta a um arquivo Markdown do dia, em vez de colar.
 ## Linha de comando
 
 ```sh
-voicedraft --test-audio amostra.wav --json   # transcreve e revisa um WAV com suas configurações
-voicedraft --transcribe palestra.mp4         # arquivo longo de áudio/vídeo para o Histórico, em partes
-voicedraft --export historico.md             # exportação privada em Markdown ou CSV
-voicedraft --import historico.csv
+orfeuscribe --test-audio amostra.wav --json   # transcreve e revisa um WAV com suas configurações
+orfeuscribe --transcribe palestra.mp4         # arquivo longo de áudio/vídeo para o Histórico, em partes
+orfeuscribe --export historico.md             # exportação privada em Markdown ou CSV
+orfeuscribe --import historico.csv
 ```
 
 ## Compatibilidade
 
-Verificado em 21/10/2026 no Arch Linux com Python 3.14, GTK 4.24, libadwaita
-1.10 e GStreamer, só com dados sintéticos:
+Verificado em 22/10/2026 no Arch Linux com Python 3.14, GTK 4.24,
+libadwaita 1.10, GStreamer e GNOME Shell 51.1, somente com dados sintéticos:
 
-- a suíte automática (151 testes em Python e um em GJS), incluindo uma
-  gravação real do GStreamer a partir de uma fonte sintética, enviada a um
-  servidor falso local compatível com a OpenAI;
-- instalação e remoção numa pasta pessoal temporária;
-- construção da janela principal em inglês e em português, sem mostrá-la.
+- 151 testes isolados em Python e as verificações de regressão em GJS;
+- instalação e remoção numa pasta pessoal temporária, incluindo as licenças;
+- vinte capturas reais do GTK em inglês e português, nos temas claro e escuro;
+- extensão com o novo nome, gravação sintética, serviço local falso de
+  transcrição/revisão e entrega do texto em um editor real de teste.
 
-**Ainda não verificado:** a extensão rodando numa sessão do GNOME Shell (só
-foi analisada pelo GJS), a janela na tela e suas capturas, o microfone,
-qualquer serviço real de fala ou de linguagem, e outras distribuições ou
-versões do GNOME.
+A prova do Shell usa HOME/XDG e barramento de sessão privados, e encerra os
+processos e a montagem temporária do portal. O GNOME lê o barramento de sistema
+da máquina ao iniciar. O ditado é acionado pelo teste, não por uma tecla física.
+Veja [o registro da prova](docs/verification/shell-proof.json).
+
+**Ainda não verificados:** microfone e serviços reais de fala/linguagem,
+atalhos físicos, todos os caminhos de cartão/reversão, leitor de tela,
+outras distribuições e versões do GNOME. Atualmente este é um aplicativo
+para Linux/GNOME; Windows e macOS não são suportados.
 
 ## Limitações
 
@@ -203,3 +208,11 @@ Veja [CONTRIBUTING.md](CONTRIBUTING.md) e [docs/ARCHITECTURE.md](docs/ARCHITECTU
 ## Créditos
 
 Derivado do Calamus, um aplicativo privado de ditado; veja [ATTRIBUTION.md](ATTRIBUTION.md).
+
+## Licença
+
+O aplicativo, a extensão do GNOME Shell e os materiais próprios do projeto
+estão sob a **GNU General Public License, versão 3 ou posterior**
+(`GPL-3.0-or-later`). Veja [LICENSE](LICENSE) e [NOTICE](NOTICE).
+Dependências externas mantêm suas próprias licenças. Esta decisão vale para
+a cópia independente e não muda a licença do repositório privado do Calamus.

@@ -1,12 +1,12 @@
 # Architecture
 
-VoiceDraft has two processes: a **GApplication service** in Python (records,
+Orfeu Scribe has two processes: a **GApplication service** in Python (records,
 calls the services, keeps the history, shows the window) and a **GNOME Shell
 extension** in GJS (shortcuts, the on-screen pill, pasting). They talk over the
 session D-Bus.
 
 ```
- GNOME Shell extension                     VoiceDraft service (Python, GTK 4)
+ GNOME Shell extension                     Orfeu Scribe service (Python, GTK 4)
  ─────────────────────                     ──────────────────────────────────
  shortcut ──SetContext/SetRequest/Start──▶  Recorder (GStreamer, PCM in memory)
  pill ◀──StateChanged/Level/Partial───────        │ stop
@@ -23,16 +23,16 @@ session D-Bus.
 
 ## Names
 
-All identifiers live in `voicedraft/ids.py`:
+All identifiers live in `orfeuscribe/ids.py`:
 
 | What | Value |
 | --- | --- |
-| Application ID | `io.github.voicedraft.VoiceDraft` |
-| D-Bus service | `io.github.voicedraft.VoiceDraft.Service` at `/io/github/voicedraft/VoiceDraft/Service` |
-| Extension UUID | `voicedraft@voicedraft.github.io` |
-| GSettings schema | `org.gnome.shell.extensions.voicedraft` (shared by app and extension) |
-| Config / data | `~/.config/voicedraft/`, `~/.local/share/voicedraft/` |
-| Keyring schema | `io.github.voicedraft.VoiceDraft.ApiKey` (attribute `slot` = `stt` or `revision`) |
+| Application ID | `io.github.lucasmariano003_wq.OrfeuScribe` |
+| D-Bus service | `io.github.lucasmariano003_wq.OrfeuScribe.Service` at `/io/github/lucasmariano003_wq/OrfeuScribe/Service` |
+| Extension UUID | `orfeuscribe@lucasmariano003-wq.github.io` |
+| GSettings schema | `org.gnome.shell.extensions.orfeuscribe` (shared by app and extension) |
+| Config / data | `~/.config/orfeuscribe/`, `~/.local/share/orfeuscribe/` |
+| Keyring schema | `io.github.lucasmariano003_wq.OrfeuScribe.ApiKey` (attribute `slot` = `stt` or `revision`) |
 
 ## Python modules
 
@@ -77,7 +77,7 @@ All identifiers live in `voicedraft/ids.py`:
 
 `scripts/run_tests.py` gives every run a temporary HOME/XDG tree, in-memory
 GSettings (`GSETTINGS_BACKEND=memory`) and keyring
-(`VOICEDRAFT_SECRET_BACKEND=memory`), a compiled schema in a temporary
-directory (`VOICEDRAFT_SCHEMA_DIR`), no display and an unreachable D-Bus
+(`ORFEUSCRIBE_SECRET_BACKEND=memory`), a compiled schema in a temporary
+directory (`ORFEUSCRIBE_SCHEMA_DIR`), no display and an unreachable D-Bus
 address. Service tests replace the D-Bus connection, settings and recorder
 with doubles from `tests/support.py`.

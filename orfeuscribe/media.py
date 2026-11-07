@@ -25,7 +25,7 @@ def audio_chunks(path, cancelled=lambda: False, chunk_seconds=CHUNK_SECONDS):
         raise ValueError(_('Choose an audio or video file (MP4, MKV, WebM, WAV, MP3, M4A, OGG or FLAC).'))
     if not 0 < chunk_seconds <= 600:
         raise ValueError('Each part must be at most ten minutes long.')
-    pipeline = Gst.Pipeline.new('voicedraft-file')
+    pipeline = Gst.Pipeline.new('orfeuscribe-file')
     source = Gst.ElementFactory.make('uridecodebin', 'source')
     convert = Gst.ElementFactory.make('audioconvert', None)
     resample = Gst.ElementFactory.make('audioresample', None)

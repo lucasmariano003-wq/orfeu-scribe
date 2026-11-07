@@ -1,9 +1,10 @@
 # Contributing
 
-VoiceDraft is in private evaluation and has no license yet
-([LICENSE-DECISION.md](LICENSE-DECISION.md)). Until that is settled, external
-contributions cannot be accepted. These notes describe how the project is
-worked on.
+Orfeu Scribe is in private evaluation and is licensed under GPL-3.0-or-later
+([LICENSE](LICENSE), [NOTICE](NOTICE)). It has not been published yet.
+Contributed material must be compatible with that license, and existing
+attribution and license notices must be preserved. No separate contributor
+agreement is currently in place. These notes describe how the project is worked on.
 
 ## Ground rules
 
@@ -12,7 +13,7 @@ worked on.
 - **Nothing runs against a real service in tests.** Use `tests/fake_openai.py`.
 - **Isolation.** Tests must not touch the real HOME, keyring, GSettings, D-Bus
   session or microphone. `scripts/run_tests.py` enforces this and fails if
-  VoiceDraft files appear in the real HOME.
+  Orfeu Scribe files appear in the real HOME.
 - **Keys and responses stay out of messages.** A `ProviderError` carries a
   short, translatable message and an HTTP status, never a response body.
 - **Opt-in for anything that sends more data** (history examples, visible
@@ -25,8 +26,8 @@ scripts/run_tests.py                         # full suite, isolated
 scripts/run_tests.py tests.test_pipeline     # one module
 scripts/smoke_window.py --language pt_BR     # window construction, never shown
 scripts/prove_ui.sh                          # screenshots in a private Xvfb
-gjs -m scripts/check_extension.js extension/voicedraft@voicedraft.github.io/extension.js
-glib-compile-schemas --strict --dry-run extension/voicedraft@voicedraft.github.io/schemas
+gjs -m scripts/check_extension.js extension/orfeuscribe@lucasmariano003-wq.github.io/extension.js
+glib-compile-schemas --strict --dry-run extension/orfeuscribe@lucasmariano003-wq.github.io/schemas
 scripts/audit.py
 ```
 
@@ -42,7 +43,7 @@ scripts/audit.py
 ## Translations
 
 ```sh
-scripts/extract_strings.py          # update po/voicedraft.pot and merge into po/*.po
+scripts/extract_strings.py          # update po/orfeuscribe.pot and merge into po/*.po
 scripts/extract_strings.py --check  # every string translated, placeholders preserved
 ```
 

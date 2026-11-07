@@ -70,7 +70,7 @@ class Handler(BaseHTTPRequestHandler):
     def _fail(self, endpoint):
         if self.state.fail[endpoint]:
             status = self.state.fail[endpoint].pop(0)
-            # The body echoes something a careless client might show; VoiceDraft must not.
+            # The body echoes something a careless client might show; Orfeu Scribe must not.
             self._json({"error": {"message": SECRET_ECHO}}, status)
             return True
         return False
@@ -119,10 +119,16 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"error": {"message": "not found"}}, 404)
 
 
+class FakeServer(ThreadingHTTPServer):
+    def close(self):
+        self.shutdown()
+        self.server_close()
+
+
 def serve(port=0):
     state = State()
     handler = type("BoundHandler", (Handler,), {"state": state})
-    server = ThreadingHTTPServer(("127.0.0.1", port), handler)
+    server = FakeServer(("127.0.0.1", port), handler)
     server.state = state
     server.url = f"http://127.0.0.1:{server.server_address[1]}/v1"
     threading.Thread(target=server.serve_forever, daemon=True).start()

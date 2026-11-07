@@ -11,7 +11,7 @@ from .ids import EXTENSION_UUID, SCHEMA_ID
 
 def schema_dirs():
     data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
-    return [Path(os.environ["VOICEDRAFT_SCHEMA_DIR"])] if os.environ.get("VOICEDRAFT_SCHEMA_DIR") else [
+    return [Path(os.environ["ORFEUSCRIBE_SCHEMA_DIR"])] if os.environ.get("ORFEUSCRIBE_SCHEMA_DIR") else [
         ROOT / "extension" / EXTENSION_UUID / "schemas",
         data / "gnome-shell/extensions" / EXTENSION_UUID / "schemas"]
 
