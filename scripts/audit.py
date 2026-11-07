@@ -18,6 +18,9 @@ SKIP_DIRS = {".git", ".work", "__pycache__", "locale", "build", "dist"}
 BINARY = {".png", ".mo", ".compiled", ".svg"}
 RULES = {
     "legacy identifiers": r"padrelucas|org\.calamus|calamus@|\bcalamus\b",
+    # The working name VoiceDraft (io.github.voicedraft.VoiceDraft and its extension UUID) was
+    # replaced by Orfeu Scribe on 2026-10-22; only the identity records may still name it.
+    "old working name": r"voice[ _-]?draft",
     "personal or private context": r"\bPadre\b|\bLucas\b|lucasmariano|/home/lucas|Taverna|Guigo|homilia|homily|"
                                    r"Segundo C[ée]rebro|Pal[aá]cio da Mem[oó]ria|Chesterton|Bernanos|Sofia",
     "previous provider coupling": r"\bHermes\b|HERMES_HOME|xai-oauth|resolve_xai|\bGrok\b|api\.x\.ai",
@@ -31,16 +34,17 @@ ALLOWED = {
     "ATTRIBUTION.md": {"legacy identifiers", "personal or private context", "previous provider coupling"},
     "LICENSE-DECISION.md": {"legacy identifiers", "personal or private context", "previous provider coupling"},
     "docs/GENERALIZATION.md": {"legacy identifiers", "personal or private context", "previous provider coupling"},
-    "docs/IDENTITY.md": {"legacy identifiers"},
-    "SUMMARY.md": {"legacy identifiers", "personal or private context", "previous provider coupling"},
-    "REVIEW.md": {"legacy identifiers"},
+    "docs/IDENTITY.md": {"legacy identifiers", "old working name"},
+    "SUMMARY.md": {"legacy identifiers", "personal or private context", "previous provider coupling", "old working name"},
+    "REVIEW.md": {"legacy identifiers", "old working name"},
     "docs/PROVIDERS.md": {"previous provider coupling"},
     "README.md": {"legacy identifiers"},
     "README.pt-BR.md": {"legacy identifiers"},
     "AGENTS.md": {"legacy identifiers", "personal or private context"},
     "scripts/audit.py": set(RULES),
     "tests/test_install.py": {"legacy identifiers"},
-    "tests/test_project.py": {"legacy identifiers", "personal or private context", "previous provider coupling"},
+    "tests/test_project.py": {"legacy identifiers", "personal or private context", "previous provider coupling",
+                              "old working name"},
     "orfeuscribe/ids.py": {"legacy identifiers"},
     "orfeuscribe/window.py": {"legacy identifiers"},
     "orfeuscribe/text.py": {"legacy identifiers"},

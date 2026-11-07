@@ -34,6 +34,34 @@ class SeparationTests(unittest.TestCase):
         schema, _keys = schema_keys()
         self.assertEqual((schema.get("id"), schema.get("path")), (ids.SCHEMA_ID, "/org/gnome/shell/extensions/orfeuscribe/"))
 
+    def test_old_working_name_data_is_neither_read_nor_moved(self):
+        # VoiceDraft was never installed (docs/IDENTITY.md), so there is no migration. If its
+        # folders exist anyway, Orfeu Scribe must leave them byte for byte where they are.
+        for value in (ids.APP_ID, ids.BUS_NAME, ids.BUS_PATH, ids.EXTENSION_UUID, ids.SCHEMA_ID, ids.SLUG,
+                      ids.SECRET_SCHEMA, ids.GETTEXT_DOMAIN, str(config.CONFIG_DIR), str(config.DATA_DIR)):
+            self.assertNotIn("voicedraft", value.lower())
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            legacy = {base / "config/voicedraft/settings.json": '{"stt_model": "old-model"}\n',
+                      base / "data/voicedraft/history.db": "synthetic legacy bytes\n"}
+            for path, content in legacy.items():
+                path.parent.mkdir(parents=True)
+                path.write_text(content, encoding="utf-8")
+            env = dict(os.environ, HOME=str(base / "home"), XDG_CONFIG_HOME=str(base / "config"),
+                       XDG_DATA_HOME=str(base / "data"), PYTHONPATH=str(ROOT))
+            code = ("from orfeuscribe.config import Config\nfrom orfeuscribe.history import History\n"
+                    "settings = Config()\nprint(repr(settings['stt_model']))\nsettings.save()\nHistory()\n")
+            result = subprocess.run([sys.executable, "-B", "-c", code], cwd=ROOT, env=env,
+                                    capture_output=True, text=True, timeout=60)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.strip(), "''")
+            for path, content in legacy.items():
+                self.assertEqual(path.read_text(encoding="utf-8"), content)
+            self.assertEqual(sorted(p.name for p in (base / "config/voicedraft").iterdir()), ["settings.json"])
+            self.assertEqual(sorted(p.name for p in (base / "data/voicedraft").iterdir()), ["history.db"])
+            self.assertTrue((base / "config/orfeuscribe/settings.json").is_file())
+            self.assertTrue((base / "data/orfeuscribe").is_dir())
+
     def test_extension_matches_the_service(self):
         source = (EXTENSION / "extension.js").read_text()
         self.assertIn(f"const BUS = '{ids.BUS_NAME}';", source)
@@ -91,6 +119,18 @@ class AuditTests(unittest.TestCase):
         import audit
         blocking = audit.blocking(audit.audit())
         self.assertEqual(blocking, [], "\n".join(f"{p}:{l} {r}: {t!r}" for r, p, l, t in blocking))
+
+    def test_the_old_working_name_is_flagged_outside_the_identity_records(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import audit
+        pattern = audit.RULES["old working name"]
+        allowed = {path for path, rules in audit.ALLOWED.items() if "old working name" in rules}
+        self.assertEqual(allowed, {"docs/IDENTITY.md", "SUMMARY.md", "REVIEW.md", "scripts/audit.py", "tests/test_project.py"})
+        # The old extension UUID is assembled so it is not itself an e-mail-shaped finding.
+        for old in ("voicedraft", "VoiceDraft", "io.github.voicedraft.VoiceDraft", "voicedraft" + "@" + "voicedraft.github.io",
+                    "org.gnome.shell.extensions.voicedraft", "Voice Draft"):
+            self.assertRegex(old, re.compile(pattern, re.I))
+        self.assertNotRegex("orfeuscribe io.github.lucasmariano003_wq.OrfeuScribe", re.compile(pattern, re.I))
 
     def test_prompts_and_interface_carry_no_personal_style(self):
         from orfeuscribe import text

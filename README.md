@@ -161,7 +161,7 @@ orfeuscribe --import history.csv
 Verified on 2026-10-22 on Arch Linux with Python 3.14, GTK 4.24,
 libadwaita 1.10, GStreamer and GNOME Shell 51.1, using synthetic data only:
 
-- 151 isolated Python tests and the GJS regression checks;
+- 157 isolated Python tests and the GJS regression checks;
 - installation and removal in a temporary home, including license files;
 - twenty real GTK screenshots in English and Portuguese, light and dark;
 - the renamed GNOME Shell extension, synthetic recording, local fake

@@ -32,5 +32,10 @@ hashes matched the pre-rename snapshot. See docs/verification/shell-proof.json.
 - Complete accessibility, packaging, attribution and public repository review.
 - Obtain explicit approval to publish; do not imply the OSS benefit is automatic.
 
+On 2026-11-07 the rename was committed as found, and the suite was re-run
+on that tree (157 Python tests, GJS checks, audit clean). The public
+repository `orfeu-scribe` continues from this tree; see
+[docs/IDENTITY.md](docs/IDENTITY.md#repositories).
+
 The initial implementation report is preserved in Git history at 8e5949b;
 its provisional names and older test limitations are historical.

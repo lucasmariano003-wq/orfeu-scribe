@@ -165,7 +165,7 @@ orfeuscribe --import historico.csv
 Verificado em 22/10/2026 no Arch Linux com Python 3.14, GTK 4.24,
 libadwaita 1.10, GStreamer e GNOME Shell 51.1, somente com dados sintéticos:
 
-- 151 testes isolados em Python e as verificações de regressão em GJS;
+- 157 testes isolados em Python e as verificações de regressão em GJS;
 - instalação e remoção numa pasta pessoal temporária, incluindo as licenças;
 - vinte capturas reais do GTK em inglês e português, nos temas claro e escuro;
 - extensão com o novo nome, gravação sintética, serviço local falso de
