@@ -107,10 +107,8 @@ class Service:
 
 def key_for(config, store, slot, endpoint):
     """Looks the key up at request time, and only for the server it was saved for."""
-    from ..config import CREDENTIAL_SERVERS
     from ..credentials import bound_key
-    linked = CREDENTIAL_SERVERS[slot][0]
-    return lambda: bound_key(store, slot, endpoint, lambda: config.get(linked, ""))
+    return lambda: bound_key(store, slot, endpoint, lambda: config.credential_server(slot))
 
 
 def model_lister(config, store, which):

@@ -47,7 +47,7 @@ def literal_local(raw, mode, vocab, languages=("en",), notes=False):
     return capitalize_line_starts(vocab.correct(text) + commands.suffix)
 
 
-def guarded_revision(provider, marked, mode, context, vocab, examples, spoken, restore):
+def guarded_revision(provider, marked, mode, context, vocab, examples, spoken, restore, cancelled=lambda: False):
     """Revision with a guard against foreign text.
 
     Speech under 12 words goes without style examples. If the revision brings in
@@ -61,6 +61,8 @@ def guarded_revision(provider, marked, mode, context, vocab, examples, spoken, r
     from .providers import ProviderError
 
     def polish(examples, context, vocab):
+        if cancelled():
+            raise Cancelled()
         return restore(provider.polish(marked, mode, context, vocab, examples=examples) if examples
                        else provider.polish(marked, mode, context, vocab))
 
@@ -233,7 +235,7 @@ def run_pipeline(provider, audio, mode, context, vocab, recording=0.0,
             guard_note = LOCAL_CLEANUP
         else:
             final, guard_note = guarded_revision(provider, marked, mode, context, vocab, examples,
-                                                 render_structure(commands.text, structure), restore)
+                                                 render_structure(commands.text, structure), restore, cancelled)
         final = capitalize_line_starts(vocab.correct(final).strip() + commands.suffix)
         error = ""
     except ProviderError as exc:

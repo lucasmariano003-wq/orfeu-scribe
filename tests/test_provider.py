@@ -172,7 +172,9 @@ class EndpointTests(unittest.TestCase):
         for url, ok in (("https://api.openai.com/v1", True), ("http://127.0.0.1:8080/v1", True),
                         ("http://localhost:9000/v1", True), ("http://[::1]:9000/v1", True),
                         ("http://example.com/v1", False), ("https://user:pw@example.com/v1", False),
-                        ("https://example.com/v1?x=1", False), ("ftp://example.com", False), ("", False)):
+                        ("https://example.com/v1?x=1", False), ("ftp://example.com", False), ("", False),
+                        ("https://example.com:invalid", False), ("https://example.com:65536", False),
+                        ("https://example.com:0", False)):
             with self.subTest(url=url):
                 self.assertEqual(valid_endpoint(url), ok)
         with self.assertRaises(ProviderError):
@@ -253,6 +255,21 @@ class BuildTests(unittest.TestCase):
                                    lambda: "https://a.example/v1"), "k")
         self.assertIsNone(bound_key(MemoryStore({"stt": "k"}), "stt", "https://a.example/v2",
                                    lambda: "https://a.example/v1"), "another path is another service")
+
+    def test_existing_cli_client_observes_settings_saved_by_the_window(self):
+        old, new = "https://old.example/v1", "https://new.example/v1"
+        self.config.update(stt_base_url=old, stt_model="speech", stt_credential_server=old)
+        store = MemoryStore({"stt": "synthetic-one"})
+        cli = providers.build(Config(self.config.directory), store).transcriber.client
+        self.assertEqual(cli._key(), "synthetic-one")
+        self.config.update(stt_base_url=new, stt_credential_server="")
+        store.store("stt", "synthetic-two")
+        self.config.update(stt_credential_server=new)
+        self.assertIsNone(cli._key())
+        current = providers.model_lister(self.config, store, "stt")
+        self.assertEqual(current._key(), "synthetic-two")
+        self.config.path.unlink()
+        self.assertIsNone(current._key())
 
     def test_settings_saved_before_links_keep_their_key_for_that_server_only(self):
         self.config.path.write_text(json.dumps({"stt_base_url": "https://stt.example/v1/", "stt_model": "m",

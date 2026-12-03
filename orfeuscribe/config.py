@@ -82,6 +82,8 @@ def valid_endpoint(url: str) -> bool:
     from urllib import parse
     try:
         parts = parse.urlsplit(url.strip())
+        if parts.port == 0:
+            return False
     except ValueError:
         return False
     if parts.username or parts.password or parts.query or parts.fragment or not parts.hostname:
@@ -102,10 +104,7 @@ def endpoint_identity(url: str) -> str:
     from urllib import parse
     parts = parse.urlsplit(url.strip())
     scheme, host = parts.scheme.lower(), parts.hostname.lower()
-    try:
-        port = parts.port
-    except ValueError:
-        return ""
+    port = parts.port
     if ":" in host:
         host = f"[{host}]"
     if port and port != {"https": 443, "http": 80}[scheme]:
@@ -163,9 +162,12 @@ class Config:
             data["audio_keep"] = 0
         try:
             data["history_days"] = max(0, min(36500, int(data["history_days"])))
+        except (TypeError, ValueError, OverflowError):
+            data["history_days"] = DEFAULTS["history_days"]
+        try:
             data["silence_seconds"] = max(1.0, min(30.0, float(data["silence_seconds"])))
         except (TypeError, ValueError, OverflowError):
-            data["history_days"], data["silence_seconds"] = 0, 3.0
+            data["silence_seconds"] = DEFAULTS["silence_seconds"]
         from .languages import LANGUAGES
         if data["input_language"] not in LANGUAGES:
             data["input_language"] = _default_language()
@@ -187,6 +189,19 @@ class Config:
 
     def get(self, key, default=None):
         return self.data.get(key, default)
+
+    def credential_server(self, slot):
+        # A CLI job can outlive a key change in the Settings window. The
+        # persisted link is shared by both processes, unlike self.data.
+        binding, url = CREDENTIAL_SERVERS[slot]
+        try:
+            stored = json.loads(self.path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return ""
+        if not isinstance(stored, dict):
+            return ""
+        server = stored.get(binding, stored.get(url, ""))  # Pre-binding settings.
+        return server if isinstance(server, str) else ""
 
     def save(self):
         write_private(self.path, json.dumps(self.data, ensure_ascii=False, indent=2) + "\n")

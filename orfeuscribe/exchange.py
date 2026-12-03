@@ -124,10 +124,15 @@ def import_history(history, path):
                 records = _csv_records(handle.read())
         else:
             text = path.read_text(encoding='utf-8-sig')
-            blocks = re.findall(r'^```' + re.escape(FENCE) + r'\n(.*?)\n```\s*$', text, flags=re.M | re.S)
-            if not blocks and text.strip() != TITLE:
+            parts = re.split(r'^```' + re.escape(FENCE) + r'$', text, flags=re.M)
+            if len(parts) == 1 and text.strip() != TITLE:
                 raise CopyError(_('Choose a Markdown file exported by Orfeu Scribe.'))
-            records = [json.loads(block) for block in blocks]
+            records = []
+            for part in parts[1:]:
+                closing = re.search(r'^```[ \t]*$', part, flags=re.M)
+                if closing is None:
+                    raise CopyError(_('The copy is damaged or was not exported by Orfeu Scribe.'))
+                records.append(json.loads(part[:closing.start()]))
         records = [validate_record(row) for row in records]
     except CopyError:
         raise

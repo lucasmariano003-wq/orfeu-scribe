@@ -132,6 +132,21 @@ class HistoryTests(Base):
         self.assertIsNone(rescue.get(linked))
         self.assertIsNotNone(rescue.get(other))
 
+    def test_deleting_entries_erases_their_pending_corrections_from_migration_copies(self):
+        for text in ("First draft", "Second draft"):
+            ident = self.add(text + " Zefirin.")
+            self.history.amend(ident, text + " Zephyrine.")
+        with self.history.connect() as db:
+            db.execute("ALTER TABLE dictations DROP COLUMN note_folder")
+        history = History(self.history.path)
+        first, second = [row["id"] for row in history.search()]
+        history.delete(first)
+        with closing(sqlite3.connect(history.last_backup)) as db:
+            self.assertEqual(db.execute("SELECT count FROM suggestions").fetchall(), [(1,)])
+            self.assertEqual(db.execute("SELECT dictation_id FROM suggestion_evidence").fetchall(), [(second,)])
+        history.delete(second)
+        self.assertNotIn(b"Zephyrine", history.last_backup.read_bytes())
+
     def test_failed_migration_rolls_back(self):
         path = self.root / "old.db"
         with closing(sqlite3.connect(path)) as db:
@@ -250,6 +265,12 @@ class HistoryTests(Base):
         self.assertEqual(self.history.prune_days(1, datetime(2026, 10, 13, tzinfo=timezone.utc)), 1)
         self.assertTrue(self.history.get(recent))
 
+    def test_invalid_silence_setting_keeps_the_saved_history_retention(self):
+        config = Config(self.root)
+        config.path.write_text('{"history_days": 7, "silence_seconds": null}')
+        loaded = Config(self.root)
+        self.assertEqual((loaded["history_days"], loaded["silence_seconds"]), (7, 3.0))
+
     def test_swaps(self):
         self.assertEqual(extract_swaps("I read Zefirin today.", "I read Zephyrine today."), (("Zefirin", "Zephyrine"),))
         self.assertEqual(extract_swaps("Go to abc.", "Go to ABC."), (("abc", "ABC"),))
@@ -269,6 +290,17 @@ class VocabularyTests(Base):
 
 
 class ExchangeTests(Base):
+    def test_truncated_last_markdown_entry_cancels_the_whole_import(self):
+        self.add("First entry")
+        self.add("Second entry")
+        path = self.root / "history.md"
+        export_history(self.history, path)
+        path.write_text(path.read_text().rsplit("\n```", 1)[0])
+        other = History(self.root / "copy.db")
+        with self.assertRaises(ValueError):
+            import_history(other, path)
+        self.assertEqual(other.search(), [])
+
     def test_markdown_and_csv_roundtrip_with_injection_guard(self):
         text = '=A formula?\n```orfeuscribe-entry-v1\n{"bad":true}\n```\n<text>\nZephyrine, "word"; café.'
         ident = self.add(text, mode="outline", input_language="la", note_folder="Talks")

@@ -103,12 +103,32 @@ class WindowTests(unittest.TestCase):
     def test_saving_a_key_links_it_to_the_server_shown(self):
         config = self.app.config
         config.update(stt_base_url="https://other.example.net/v1", stt_credential_server="https://speech.example.org/v1")
+        self.window.stt_url.set_text(config["stt_base_url"])
         self.window.stt_key.set_text("SYNTHETIC-NEW-KEY")
         self.window._save_key("stt", self.window.stt_key)
         self.assertEqual(config["stt_credential_server"], "", "unlinked while the keyring is written")
         self.assertTrue(self.pump(lambda: config["stt_credential_server"] == "https://other.example.net/v1"))
         self.assertEqual(self.app.credentials.lookup("stt"), "SYNTHETIC-NEW-KEY")
         self.assertNotIn("SYNTHETIC-NEW-KEY", config.path.read_text())
+
+    def test_key_waits_for_the_displayed_address_to_be_applied(self):
+        self.window.stt_url.set_text("https://pending.example/v1")
+        self.window.stt_key.set_text("synthetic-key")
+        self.window._save_key("stt", self.window.stt_key)
+        self.assertIn("Save the server URL first.", self.toasts)
+        self.assertIsNone(self.app.credentials.lookup("stt"))
+        self.assertEqual(self.window.stt_key.get_text(), "synthetic-key")
+
+    def test_changing_the_url_while_saving_keeps_the_key_unlinked_until_completion(self):
+        original = self.app.config["stt_base_url"]
+        self.window.stt_key.set_text("synthetic-key")
+        self.window._save_key("stt", self.window.stt_key)
+        self.assertFalse(self.window.stt_key.get_sensitive())
+        self.window.stt_url.set_text("https://pending.example/v1")
+        self.window._save_endpoint("stt_base_url", self.window.stt_url)
+        self.assertEqual(self.app.config["stt_credential_server"], "")
+        self.assertTrue(self.pump(self.window.stt_key.get_sensitive))
+        self.assertEqual(self.app.config["stt_credential_server"], original)
 
     # --- 4. Deleting an entry deletes the audio kept for it ----------------------------
     def test_delete_dialog_removes_the_linked_rescue(self):

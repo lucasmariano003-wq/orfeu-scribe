@@ -97,8 +97,10 @@ def spoken_commands(text: str, languages=("en",)) -> SpokenText:
     text = command.sub(lambda m: tokens[kinds[m.group().casefold()]], text)
     for kind, token in tokens.items():
         before = r"[.!?,;: \t]*" if kind == "period" else r"[,;: \t]*"
-        text = re.sub(before + re.escape(token) + r"[.!?,;: \t]*", SIGNS[kind], text)
-    text = re.sub(r"\.([^\W\d_])", r". \1", text)
+        pattern = before + re.escape(token) + r"[.!?,;: \t]*"
+        if kind == "period":
+            text = re.sub(pattern + r"(?=[^\W\d_])", ". ", text)
+        text = re.sub(pattern, SIGNS[kind], text)
     suffix = "\n\n" if text.endswith("\n\n") else "\n" if text.endswith("\n") else ""
     return SpokenText(text, suffix=suffix)
 

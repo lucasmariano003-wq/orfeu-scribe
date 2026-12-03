@@ -40,6 +40,10 @@ SYSTEM_SHORTCUT_SCHEMAS = ("org.gnome.desktop.wm.keybindings", "org.gnome.shell.
                            "org.gnome.mutter.keybindings", "org.gnome.settings-daemon.plugins.media-keys")
 
 
+# libadwaita 1.6 and 1.7 use the GTK shortcut widget.
+ShortcutLabel = getattr(Adw, "ShortcutLabel", None) or Gtk.ShortcutLabel
+
+
 def label(text="", css=(), xalign=0.0, wrap=False, selectable=False):
     widget = Gtk.Label(label=text, xalign=xalign, wrap=wrap, selectable=selectable)
     if wrap:
@@ -98,6 +102,7 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
         self.app = app
         self.edit_drafts = {}
         self.rule_widgets = []
+        self._saving_keys = set()
         self._syncing = False
         display = self.get_display()
         Gtk.IconTheme.get_for_display(display).add_search_path(str(ROOT / "data/icons"))
@@ -227,7 +232,7 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
         hero.append(self.cancel_button)
         shortcut = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
         shortcut.append(label(_("Shortcut:"), ("dim-label",)))
-        self.dictate_shortcut = Adw.ShortcutLabel(disabled_text=_("not set"))
+        self.dictate_shortcut = ShortcutLabel(disabled_text=_("not set"))
         shortcut.append(self.dictate_shortcut)
         self.shortcut_button = Gtk.Button(label=_("Choose…"), css_classes=["flat"])
         self.shortcut_button.connect("clicked", lambda *_args: self._capture_shortcut("toggle-shortcut", _("Dictate")))
@@ -775,7 +780,7 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
         linked_key = CREDENTIAL_SERVERS[slot][0]
         linked, server = self.app.config[linked_key], endpoint_identity(text)
         self.app.config[key] = text.rstrip("/")
-        if server and not linked:
+        if server and not linked and slot not in self._saving_keys:
             # A key saved before any server was set belongs to the first one chosen.
             self.app.config[linked_key] = server
         self.app.reload_provider()
@@ -820,7 +825,8 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
         dialog.set_close_response("keep")
 
         def response(_dialog, choice):
-            if choice == "reuse" and self.app.config[linked_key] == linked:
+            if (choice == "reuse" and self.app.config[linked_key] == linked
+                    and endpoint_identity(self.app.config[CREDENTIAL_SERVERS[slot][1]]) == server):
                 self.app.config[linked_key] = server
                 self.app.reload_provider()
             self._key_status(slot)
@@ -836,14 +842,23 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
 
     def _save_key(self, slot, row):
         value = row.get_text().strip()
-        if not value:
+        if not value or slot in self._saving_keys:
             return
-        row.set_text("")
         linked_key, url_key = CREDENTIAL_SERVERS[slot]
         previous, server = self.app.config[linked_key], endpoint_identity(self.app.config[url_key])
+        url_row = self.stt_url if slot == "stt" else self.revision_url
+        visible = url_row.get_text().strip()
+        if (visible and not valid_endpoint(visible)) or endpoint_identity(visible) != server:
+            self.toast(_("Save the server URL first."))
+            return
         # Unlink first: no request, even one already under way, may pair the new key
         # with the server of the previous one while the keyring is being written.
         self.app.config[linked_key] = ""
+        self._saving_keys.add(slot)
+        row.set_text("")
+        row.set_sensitive(False)
+        clear = self.stt_key_clear if slot == "stt" else self.revision_key_clear
+        clear.set_sensitive(False)
 
         def work():
             try:
@@ -855,7 +870,14 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
 
     def _key_saved(self, slot, error, server):
         # The key belongs to the server shown when it was saved (or, on failure, the old key keeps its server).
-        self.app.config[CREDENTIAL_SERVERS[slot][0]] = server
+        try:
+            self.app.config[CREDENTIAL_SERVERS[slot][0]] = server
+        finally:
+            self._saving_keys.discard(slot)
+            row = self.stt_key if slot == "stt" else self.revision_key
+            clear = self.stt_key_clear if slot == "stt" else self.revision_key_clear
+            row.set_sensitive(True)
+            clear.set_sensitive(True)
         self.toast(error or _("Key saved in the keyring."))
         self.app.reload_provider()
         self._key_status(slot)
@@ -944,7 +966,7 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
         self.shortcut_labels = {}
         for key, title, hint in SHORTCUTS:
             row = Adw.ActionRow(title=_(title), subtitle=_(hint))
-            shortcut = Adw.ShortcutLabel(disabled_text=_("Not set"), valign=Gtk.Align.CENTER)
+            shortcut = ShortcutLabel(disabled_text=_("Not set"), valign=Gtk.Align.CENTER)
             self.shortcut_labels[key] = shortcut
             row.add_suffix(shortcut)
             row.add_suffix(button("", lambda _b, k=key, t=title: self._capture_shortcut(k, _(t)), ("flat",),

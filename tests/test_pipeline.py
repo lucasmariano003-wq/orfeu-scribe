@@ -174,6 +174,12 @@ class FlowTests(unittest.TestCase):
         self.assertEqual(result.final, "Now the second point of today's class about paper.")
         self.assertNotIn("previous_tail", provider.calls[1]["context"])
 
+    def test_cancellation_during_revision_prevents_a_guard_retry(self):
+        provider = FakeProvider(replies=[f"{LONG} {EARLIER2}", LONG])
+        with self.assertRaises(Cancelled):
+            run(provider, LONG, cancelled=lambda: bool(provider.calls))
+        self.assertEqual(len(provider.calls), 1)
+
     def test_literal_and_translation_skip_the_guard(self):
         provider = FakeProvider(replies=["This is a test and many more words nobody said here today at all."])
         result = run(provider, "this is a test", mode="literal")
@@ -209,6 +215,13 @@ class FlowTests(unittest.TestCase):
         self.assertEqual(literal_local("uh, I read zefirin, full stop. later", "dictation", vocab), "Uh, I read Zephyrine. Later")
         self.assertEqual(literal_local("new point grace. quotation the just live by faith", "outline", vocab),
                          "Point 1\nGrace.\n\nQuotation\n> The just live by faith")
+
+    def test_spoken_period_preserves_dotted_text(self):
+        spoken = "open report.md at example.com full stop, then write to team@example.com"
+        expected = "Open report.md at example.com. Then write to team@example.com"
+        result = run_pipeline(FakeProvider(raw=spoken, can_revise=False), b"wav", "literal", {}, EMPTY)
+        self.assertEqual(result.final, expected)
+        self.assertEqual(literal_local(spoken, "literal", EMPTY), expected)
 
     def test_notes_route_only_when_configured(self):
         result = run(FakeProvider(), "Note in Ideas: buy a lamp.", notes=True, history=None)

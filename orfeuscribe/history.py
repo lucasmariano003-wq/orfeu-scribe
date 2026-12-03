@@ -286,10 +286,8 @@ class History:
                 expected = self.path.parent / 'audio' / f'dictation-{ident}.wav'
                 if path == expected:
                     path.unlink(missing_ok=True)
-            db.execute("DELETE FROM suggestion_evidence WHERE dictation_id=?", (ident,))
+            self._delete_evidence(db, ident)
             db.execute("DELETE FROM dictations WHERE id=?", (ident,))
-            db.execute("UPDATE suggestions SET count=(SELECT count(*) FROM suggestion_evidence WHERE suggestion_id=suggestions.id)")
-            db.execute("DELETE FROM suggestions WHERE count=0 AND status='pending'")
         from .rescue import RescueStore
         try:
             RescueStore(self.path.parent / "rescue").remove_linked(ident)
@@ -298,14 +296,26 @@ class History:
         self._erase_from_backups(ident, created_at)
         return True
 
+    @staticmethod
+    def _delete_evidence(db, ident):
+        db.execute("DELETE FROM suggestion_evidence WHERE dictation_id=?", (ident,))
+        db.execute("UPDATE suggestions SET count=(SELECT count(*) FROM suggestion_evidence WHERE suggestion_id=suggestions.id)")
+        db.execute("DELETE FROM suggestions WHERE count=0 AND status='pending'")
+
     def _erase_from_backups(self, ident, created_at):
         """A deleted entry leaves the format-update copies too (matched by id and time, ids can be reused)."""
         for _stamp, path in self.backups():
             try:
-                with closing(sqlite3.connect(path, timeout=10)) as db:
+                with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=rw", uri=True, timeout=10)) as db:
                     db.execute("PRAGMA secure_delete=ON")
                     with db:
-                        db.execute("DELETE FROM dictations WHERE id=? AND created_at=?", (ident, created_at))
+                        db.execute("BEGIN IMMEDIATE")
+                        if not db.execute("SELECT 1 FROM dictations WHERE id=? AND created_at=?",
+                                          (ident, created_at)).fetchone():
+                            continue
+                        if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='suggestion_evidence'").fetchone():
+                            self._delete_evidence(db, ident)
+                        db.execute("DELETE FROM dictations WHERE id=?", (ident,))
             except sqlite3.Error:
                 continue  # Still deleted with the whole copy when it expires.
 
