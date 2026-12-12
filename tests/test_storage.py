@@ -12,7 +12,7 @@ import unittest
 from unittest.mock import patch
 
 from orfeuscribe.config import Config
-from orfeuscribe.exchange import export_history, import_history
+from orfeuscribe.exchange import CopyError, export_history, import_history
 from orfeuscribe.history import History
 from orfeuscribe.learning import extract_swaps
 from orfeuscribe.notes import append_folder_note, link_vocabulary
@@ -290,6 +290,32 @@ class VocabularyTests(Base):
 
 
 class ExchangeTests(Base):
+    def test_truncated_last_csv_field_cancels_the_whole_import(self):
+        self.add("Older entry", note_folder="Ideas, notes")
+        self.add("Newer entry")
+        path = self.root / "history.csv"
+        export_history(self.history, path)
+        # Entries are exported newest first. Interrupt the copy inside the last quoted field.
+        path.write_bytes(path.read_bytes().rsplit(b'"', 1)[0])
+        other = History(self.root / "copy.db")
+        with self.assertRaises(CopyError):
+            import_history(other, path)
+        self.assertEqual(other.search(), [])
+
+    def test_invalid_json_values_in_markdown_report_copy_errors(self):
+        self.add("Older entry")
+        self.add("Newer entry")
+        path = self.root / "history.md"
+        export_history(self.history, path)
+        original = path.read_text()
+        other = History(self.root / "copy.db")
+        for value in ("9" * 400, "true"):
+            with self.subTest(value=value[:10]):
+                path.write_text(original.replace('"recording": 1.0', '"recording": ' + value))
+                with self.assertRaises(CopyError):
+                    import_history(other, path)
+                self.assertEqual(other.search(), [])
+
     def test_truncated_last_markdown_entry_cancels_the_whole_import(self):
         self.add("First entry")
         self.add("Second entry")

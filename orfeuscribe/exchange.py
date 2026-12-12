@@ -76,9 +76,11 @@ def validate_record(record):
     for key in FIELDS:
         value = record[key]
         if key in NUMBERS:
+            if isinstance(value, bool):
+                raise CopyError(_('Invalid timing in the copy.'))
             try:
                 value = float(value)
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):
                 raise CopyError(_('Invalid timing in the copy.')) from None
             if not math.isfinite(value) or value < 0:
                 raise CopyError(_('Invalid timing in the copy.'))
@@ -96,7 +98,8 @@ def validate_record(record):
 
 def _csv_records(text):
     with _field_limit(FIELD_LIMIT):
-        reader = csv.DictReader(io.StringIO(text, newline=''))
+        # A missing closing quote at EOF must not turn a partial field into a valid entry.
+        reader = csv.DictReader(io.StringIO(text, newline=''), strict=True)
         if reader.fieldnames != [VERSION_FIELD, *FIELDS]:
             raise CopyError(_('Choose a CSV file exported by Orfeu Scribe.'))
         records = []
@@ -136,7 +139,7 @@ def import_history(history, path):
         records = [validate_record(row) for row in records]
     except CopyError:
         raise
-    except (csv.Error, ValueError, TypeError, KeyError, AttributeError):
+    except (csv.Error, ValueError, TypeError, KeyError, AttributeError, RecursionError):
         # Parser details (and fragments of the file) never reach the interface.
         raise CopyError(_('The copy is damaged or was not exported by Orfeu Scribe.')) from None
     # Everything is validated first; IDs, audio and vocabulary decisions are never imported.
