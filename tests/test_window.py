@@ -141,6 +141,36 @@ class WindowTests(unittest.TestCase):
         self.assertIsNone(self.app.rescue.get(rescue))
         self.assertIn("Entry deleted.", self.toasts)
 
+    def test_edit_does_not_follow_a_reused_history_id(self):
+        history = self.app.history
+        old = history.search()[0]
+        self.window._start_amendment(old)
+        # Retention can delete the entry while its editor is still open.
+        history.delete(old["id"])
+        ident = history.add(app="editor", title="", mode="dictation", raw="new", final="New.",
+                            provider="fake", model="test", recording=1, stt=1, polishing=1, total=3)
+        replacement = history.get(ident)
+        self.assertEqual(old["id"], ident)
+        self.window._save_amendment(old)
+        self.assertEqual(history.get(ident), replacement)
+        self.assertIn("This entry is no longer in the history.", self.toasts)
+        self.window.refresh_history()
+        self.assertFalse(self.window._history_row(replacement).get_expanded())
+        self.assertFalse(self.window.edit_drafts)
+
+    def test_filtering_history_preserves_an_open_edit(self):
+        row = next(row for row in self.app.history.search() if row["edited"] is None)
+        self.window._start_amendment(row)
+        self.window.search.set_text("No matching synthetic entry")
+        self.window.refresh_history()
+        self.window.search.set_text("")
+        self.window.refresh_history()
+        self.assertTrue(self.window._history_row(row).get_expanded())
+        self.window._save_amendment(row)
+        self.assertIn("Edit saved.", self.toasts)
+        self.assertEqual(self.app.history.get(row["id"])["edited"], row["final"])
+        self.assertFalse(self.window.edit_drafts)
+
     # --- 10. Listing models needs only the server URL -----------------------------------
     def test_list_models_works_before_any_model_is_chosen(self):
         from orfeuscribe.providers.openai_compat import HttpClient

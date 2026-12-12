@@ -95,6 +95,10 @@ def seconds(value):
     return _("{value:.1f} s").format(value=value)
 
 
+def _draft_key(row):
+    return row["id"], row["created_at"]
+
+
 class OrfeuScribeWindow(Adw.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title=APP_NAME, default_width=960, default_height=780)
@@ -347,6 +351,11 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
 
     def refresh_history(self):
         self.refresh_rescue()
+        # Keep drafts hidden by a search, but drop those whose entries expired.
+        for key in tuple(self.edit_drafts):
+            current = self.app.history.get(key[0])
+            if not current or _draft_key(current) != key:
+                del self.edit_drafts[key]
         clear(self.history_box)
         rescues = {item.get("history_id"): item["id"] for item in
                    (self.app.rescue.items() if getattr(self.app, "rescue", None) else []) if item.get("history_id")}
@@ -381,20 +390,21 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
                                    "edit-copy-symbolic", _("Copy")))
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, margin_top=12, margin_bottom=12,
                        margin_start=12, margin_end=12)
-        editing = row["id"] in self.edit_drafts
+        key = _draft_key(row)
+        editing = key in self.edit_drafts
         if editing:
             editor = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, top_margin=8, bottom_margin=8, left_margin=8,
                                   right_margin=8, css_classes=["card"])
             editor.update_property([Gtk.AccessibleProperty.LABEL], [_("Edit text")])
             buffer = editor.get_buffer()
-            buffer.set_text(self.edit_drafts[row["id"]])
-            buffer.connect("changed", lambda b, ident=row["id"]: self.edit_drafts.__setitem__(
-                ident, b.get_text(b.get_start_iter(), b.get_end_iter(), True)))
+            buffer.set_text(self.edit_drafts[key])
+            buffer.connect("changed", lambda b: self.edit_drafts.__setitem__(
+                key, b.get_text(b.get_start_iter(), b.get_end_iter(), True)))
             scroll = Gtk.ScrolledWindow(min_content_height=140, max_content_height=320, propagate_natural_height=True)
             scroll.set_child(editor)
             body.append(scroll)
             actions = Gtk.Box(spacing=8, halign=Gtk.Align.END)
-            actions.append(button(_("Cancel"), lambda _b, ident=row["id"]: self._cancel_amendment(ident)))
+            actions.append(button(_("Cancel"), lambda _b: self._cancel_amendment(key)))
             actions.append(button(_("Save"), lambda _b, r=row: self._save_amendment(r), ("suggested-action",)))
             body.append(actions)
         else:
@@ -436,23 +446,26 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
         return expander
 
     def _start_amendment(self, row):
-        self.edit_drafts[row['id']] = History.final_text(row) or row['raw']
+        self.edit_drafts[_draft_key(row)] = History.final_text(row) or row['raw']
         self.refresh_history()
 
-    def _cancel_amendment(self, ident):
-        self.edit_drafts.pop(ident, None)
+    def _cancel_amendment(self, key):
+        self.edit_drafts.pop(key, None)
         self.refresh_history()
 
     def _save_amendment(self, row):
+        key = _draft_key(row)
+        if key not in self.edit_drafts:
+            return
         try:
-            self.app.history.amend(row['id'], self.edit_drafts[row['id']])
+            self.app.history.amend(row['id'], self.edit_drafts[key], row['created_at'])
         except ValueError as exc:
             self.toast(str(exc))
             return
         except (OSError, sqlite3.Error):
             self.toast(_("Could not save the edit. Your text is still open."))
             return
-        self.edit_drafts.pop(row['id'], None)
+        self.edit_drafts.pop(key, None)
         if self.app.last_record and self.app.last_record['id'] == row['id']:
             self.app.last_record = self.app.history.get(row['id'])
         self.refresh_history()
@@ -480,11 +493,11 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
             if choice != "delete":
                 return
             try:
-                self.app.delete_entry(row['id'], row['created_at'])
-                self.edit_drafts.pop(row['id'], None)
+                deleted = self.app.delete_entry(row['id'], row['created_at'])
+                self.edit_drafts.pop(_draft_key(row), None)
                 self.refresh_history()
                 self.refresh_suggestions()
-                self.toast(_("Entry deleted."))
+                self.toast(_("Entry deleted.") if deleted else _("This entry is no longer in the history."))
             except (OSError, sqlite3.Error):
                 self.toast(_("Could not delete the entry. Check access to the history."))
         dialog.connect("response", response)

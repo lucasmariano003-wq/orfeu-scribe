@@ -159,14 +159,21 @@ class History:
                          created_at DESC, id DESC""", (language, language, exclude_id, exclude_id, mode))
             return bounded_examples(self.final_text(dict(row)) for row in rows if row['final'].strip())
 
-    def amend(self, ident, edited):
+    @staticmethod
+    def _entry_for_edit(db, ident, created_at):
+        # SQLite can reuse the last id after a deletion. Check inside the write
+        # transaction so retention cannot replace a row between the check and update.
+        row = db.execute("SELECT created_at, raw, final, edited FROM dictations WHERE id=?", (ident,)).fetchone()
+        if row is None or (created_at is not None and row['created_at'] != created_at):
+            raise ValueError(_("This entry is no longer in the history."))
+        return row
+
+    def amend(self, ident, edited, created_at=None):
         if not edited.strip():
             raise ValueError(_("Write the correction before saving."))
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
-            row = db.execute("SELECT * FROM dictations WHERE id=?", (ident,)).fetchone()
-            if row is None:
-                raise ValueError(_("This entry is no longer in the history."))
+            row = self._entry_for_edit(db, ident, created_at)
             if row['edited'] == edited:
                 return
             # A hand edit is the user's own writing again, even on an entry that had
@@ -189,7 +196,7 @@ class History:
             db.execute("""UPDATE suggestions SET count=(SELECT count(*) FROM suggestion_evidence
                           WHERE suggestion_id=suggestions.id)""")
 
-    def revert_to_raw(self, ident, text):
+    def revert_to_raw(self, ident, text, created_at=None):
         """Records "Revert to transcript" as an edit, without learning from it.
 
         The raw speech is neither the user's style nor a vocabulary correction: the
@@ -200,8 +207,7 @@ class History:
             raise ValueError(_("The transcript is empty."))
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
-            if db.execute("SELECT 1 FROM dictations WHERE id=?", (ident,)).fetchone() is None:
-                raise ValueError(_("This entry is no longer in the history."))
+            self._entry_for_edit(db, ident, created_at)
             db.execute("UPDATE dictations SET edited=?, edited_at=?, action='raw' WHERE id=?",
                        (text, datetime.now(timezone.utc).isoformat(), ident))
             db.execute("DELETE FROM suggestion_evidence WHERE dictation_id=?", (ident,))

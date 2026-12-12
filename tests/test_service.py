@@ -140,6 +140,26 @@ class DeliveryTests(unittest.TestCase):
         app.revertible["at"] = time.monotonic() - service.REVERT_TTL - 1
         self.assertFalse(app.revert_to_raw(app.revertible["id"]))
 
+    def test_revert_offer_cannot_overwrite_another_entry_with_the_same_id(self):
+        app = make_app(self)
+        app._complete(app.generation, result(), b"", {"wm_class": "gedit", "title": "Notes"}, True)
+        old = app.last_record
+        self.assertTrue(app.delete_entry(old["id"], old["created_at"]))
+        app._complete(app.generation, result(raw="other", final="Other."), b"",
+                      {"wm_class": "File", "title": "talk.wav"}, False)
+        replacement = app.last_record
+        self.assertEqual(old["id"], replacement["id"])
+        self.assertFalse(app.revert_to_raw(old["id"]))
+        self.assertEqual(app.history.get(replacement["id"]), replacement)
+
+    def test_failed_history_reload_still_delivers_without_a_revert_offer(self):
+        app = make_app(self)
+        with patch.object(app.history, "get", side_effect=sqlite3.OperationalError("database is locked")):
+            app._complete(app.generation, result(), b"", {"wm_class": "gedit", "title": "Notes"}, True)
+        self.assertIn("Deliver", app.connection.names())
+        self.assertNotIn("Revertible", app.connection.names())
+        self.assertIsNone(app.revertible)
+
     def test_cards_and_own_window_do_not_paste(self):
         app = make_app(self)
         app._complete(app.generation, result(mode="question", action="card"), b"", {"wm_class": "gedit", "title": "x"}, True)

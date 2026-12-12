@@ -787,6 +787,8 @@ class OrfeuScribeApplication(Adw.Application):
         self.revertible = None
         if result.mode not in REVERTIBLE_MODES or result.action != 'deliver':
             return
+        if not self.last_record or not self.last_record.get('created_at'):
+            return  # Delivery can proceed even if reloading the saved entry failed.
         from .pipeline import literal_local
         mode = result.mode if result.mode != 'translation' else 'dictation'
         raw = literal_local(result.raw, mode, self.vocab, (result.input_language, self._languages()),
@@ -797,7 +799,8 @@ class OrfeuScribeApplication(Adw.Application):
         if around:
             from .context import fit_to_cursor
             raw = fit_to_cursor(raw, around.get('before'), around.get('after', ''), self.vocab.terms, result.input_language)
-        self.revertible = {'id': ident, 'raw': raw, 'at': time.monotonic()}
+        self.revertible = {'id': ident, 'created_at': self.last_record['created_at'],
+                           'raw': raw, 'at': time.monotonic()}
         self.emit_bus('Revertible', '(s)', json.dumps({'id': ident, 'raw': prefix + raw,
                                                        'final': prefix + (delivered or result.final)}, ensure_ascii=False))
 
@@ -808,7 +811,7 @@ class OrfeuScribeApplication(Adw.Application):
             return False
         self.revertible = None
         try:
-            self.history.revert_to_raw(ident, offer['raw'])
+            self.history.revert_to_raw(ident, offer['raw'], offer['created_at'])
         except (OSError, ValueError, sqlite3.Error):
             return False
         if self.last_record and self.last_record.get('id') == ident:
