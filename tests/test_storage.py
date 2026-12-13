@@ -278,6 +278,90 @@ class HistoryTests(Base):
                               ("a b c d e", "f g h i j"), ("Read Zef. Sleep.", "Read Zephyrine. Pray.")):
             self.assertEqual(extract_swaps(before, after), ())
 
+    def test_extract_swaps_skips_sentence_check_for_unchanged_words(self):
+        from orfeuscribe import learning
+        filler = " ".join(f"word{i}" for i in range(400))
+        original = f"First sentence. {filler} Zefirin and abc."
+        edited = f"First sentence. {filler} Zephyrine and ABC."
+        with patch.object(learning, "_is_sentence_initial", wraps=learning._is_sentence_initial) as spy:
+            swaps = extract_swaps(original, edited)
+        self.assertEqual(swaps, (("Zefirin", "Zephyrine"), ("abc", "ABC")))
+        # Only the single case-changed equal token ("abc" -> "ABC") inspects sentence boundaries.
+        self.assertLessEqual(spy.call_count, 2)
+
+    def test_suggestion_updates_are_indexed_and_targeted(self):
+        for i in range(30):
+            ident = self.add(f"Draft with mispel{i}.")
+            self.history.amend(ident, f"Draft with Proper{i}.")
+        unedited = self.add("Plain dictation without edits.")
+        target = self.add("Another note with mispel0.")
+
+        with self.history.connect() as db:
+            plan = " ".join(row[3] for row in db.execute(
+                "EXPLAIN QUERY PLAN SELECT count(*) FROM suggestion_evidence WHERE suggestion_id=?", (1,)
+            ).fetchall())
+        self.assertIn("idx_suggestion_evidence_suggestion", plan)
+
+        traced = []
+        original_connect = History.connect
+
+        @contextmanager
+        def traced_connect(instance):
+            with original_connect(instance) as db:
+                db.set_trace_callback(traced.append)
+                try:
+                    yield db
+                finally:
+                    db.set_trace_callback(None)
+
+        with patch.object(History, "connect", traced_connect):
+            self.history.delete(unedited)
+            delete_updates = [sql for sql in traced if sql.lstrip().startswith("UPDATE suggestions")]
+            traced.clear()
+            self.history.amend(target, "Another note with Proper0.")
+            amend_updates = [sql for sql in traced if sql.lstrip().startswith("UPDATE suggestions")]
+        self.assertEqual(delete_updates, [], "deleting an unedited entry never updates suggestions")
+        self.assertEqual(len(amend_updates), 1)
+        self.assertIn("WHERE id=", amend_updates[0])
+        self.assertEqual([(s["wrong"], s["right"], s["count"]) for s in self.history.pending_suggestions()],
+                         [("mispel0", "Proper0", 2)])
+
+    def test_prune_days_batches_database_rescue_and_backup_work(self):
+        path = self.root / "batch.db"
+        with closing(sqlite3.connect(path)) as db:
+            db.execute(OLD_SCHEMA)
+            for idx in range(1, 21):
+                db.execute("INSERT INTO dictations VALUES (?,'2020-01-01T00:00:00+00:00','e','t','dictation',"
+                           "?,?,'s','m',1,1,1,3,NULL)", (idx, f"EXPIRED-{idx}", f"EXPIRED-{idx}"))
+            db.execute("INSERT INTO dictations VALUES (21,'2026-10-12T00:00:00+00:00','e','t','dictation',"
+                       "'KEEP-RECENT','KEEP-RECENT','s','m',1,1,1,3,NULL)")
+            db.commit()
+        history = History(path)
+        rescue = RescueStore(self.root / "rescue")
+        expired_rescue = rescue.save(wav(2), reason="error", history_id=1)
+        recent_rescue = rescue.save(wav(2), reason="error", history_id=21)
+
+        rescue_calls = []
+        original_remove = RescueStore.remove_linked_many
+
+        def tracked_remove(store, history_ids):
+            rescue_calls.append(tuple(history_ids))
+            return original_remove(store, history_ids)
+
+        with patch.object(history, "connect", wraps=history.connect) as connect_spy, \
+             patch.object(RescueStore, "remove_linked_many", tracked_remove):
+            removed = history.prune_days(1, datetime(2026, 10, 13, tzinfo=timezone.utc))
+        self.assertEqual(removed, 20)
+        self.assertEqual(connect_spy.call_count, 1)
+        self.assertEqual(len(rescue_calls), 1)
+        self.assertEqual([row["id"] for row in history.search()], [21])
+        self.assertIsNone(rescue.get(expired_rescue))
+        self.assertIsNotNone(rescue.get(recent_rescue))
+        backup_bytes = history.last_backup.read_bytes()
+        self.assertNotIn(b"EXPIRED-1", backup_bytes)
+        self.assertNotIn(b"EXPIRED-20", backup_bytes)
+        self.assertIn(b"KEEP-RECENT", backup_bytes)
+
 
 class VocabularyTests(Base):
     def test_starts_empty_and_parses(self):
@@ -287,6 +371,20 @@ class VocabularyTests(Base):
         self.assertEqual(vocab.terms, ("Zephyrine", "ABC"))
         self.assertEqual(vocab.correct("ZEFIRIN and Zefirinas"), "Zephyrine and Zefirinas")
         self.assertEqual(parse_vocabulary("a => b\nb => c").correct("a b"), "b c")
+
+    def test_correction_pattern_compiles_once_per_vocabulary_instance(self):
+        import re
+        from orfeuscribe import vocabulary
+        lines = [f"w{i} => Term{i}" for i in range(200)] + ["Term0", "TERM0"]
+        vocab = parse_vocabulary("\n".join(lines))
+        other = parse_vocabulary("\n".join(lines))
+        self.assertEqual(len(vocab.terms), 200)
+        with patch.object(vocabulary.re, "compile", wraps=re.compile) as compile_spy:
+            for _ in range(15):
+                self.assertEqual(vocab.correct("w0 and w199"), "Term0 and Term199")
+        self.assertEqual(compile_spy.call_count, 1)
+        self.assertEqual(vocab, other)
+        self.assertEqual(hash(vocab), hash(other))
 
 
 class ExchangeTests(Base):

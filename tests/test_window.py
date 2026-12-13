@@ -72,6 +72,39 @@ class WindowTests(unittest.TestCase):
         self.assertEqual(made[0].get_developer_name(), "Lucas Mariano")
         self.assertEqual(made[0].get_copyright(), "© 2026 Lucas Mariano")
 
+    def test_shell_changes_reach_open_mode_and_language_choices(self):
+        settings = self.app.settings
+        settings.set_string("fixed-mode", "auto")
+        settings.set_strv("translation-languages", ["English", "Spanish"])
+        settings.set_string("translation-language", "English")
+        self.window.refresh()
+        # The panel writes settings without activating either combo row.
+        settings.set_string("fixed-mode", "literal")
+        settings.set_string("translation-language", "Spanish")
+        self.window.refresh()
+        self.assertEqual(self.window.fixed_choice.get_selected_item().get_string(), "Literal dictation")
+        self.assertEqual(self.window.language_choice.get_selected_item().get_string(), "Spanish")
+        self.window.fixed_choice.set_selected(0)
+        self.window.language_choice.set_selected(0)
+        self.assertEqual(settings.get_string("fixed-mode"), "auto")
+        self.assertEqual(settings.get_string("translation-language"), "English")
+
+    def test_finish_remains_available_if_setup_changes_while_listening(self):
+        window = self.window
+        with patch.object(self.app, "provider", None), patch.object(self.app, "state", "listening"):
+            window.refresh()
+            self.assertTrue(window.record_button.get_visible())
+            self.assertTrue(window.record_button.get_sensitive())
+            self.assertFalse(window.setup_status.get_visible())
+            window.set_level(0.6)
+            self.assertAlmostEqual(window.level.get_value(), 0.6)
+            self.app.state = "idle"
+            window.refresh()
+            window.set_level(0.9)
+            self.assertEqual(window.level.get_value(), 0)
+            self.assertTrue(window.setup_status.get_visible())
+            self.assertFalse(window.record_button.get_sensitive())
+
     # --- 3. A key belongs to the server it was saved for -----------------------------
     def test_new_server_asks_before_reusing_the_saved_key(self):
         config, store = self.app.config, self.app.credentials
@@ -170,6 +203,63 @@ class WindowTests(unittest.TestCase):
         self.assertIn("Edit saved.", self.toasts)
         self.assertEqual(self.app.history.get(row["id"])["edited"], row["final"])
         self.assertFalse(self.window.edit_drafts)
+
+    def test_history_updates_keep_the_expanded_entry_and_draft(self):
+        window = self.window
+        window.stack.set_visible_child_name("history")
+        original = self.app.history.search()[0]
+        entry = window.history_box.get_row_at_index(0)
+        entry.set_expanded(True)
+        window.refresh()
+        self.assertTrue(window.history_box.get_row_at_index(0).get_expanded())
+
+        window._start_amendment(original)
+        editor = window.history_box.get_row_at_index(0).editor
+        editor.get_buffer().set_text("Unfinished synthetic edit")
+        self.app.history.add(app="editor", title="", mode="dictation", raw="other", final="Another take.",
+                             provider="fake", model="test", recording=1, stt=1, polishing=1, total=3)
+        window.refresh()
+        self.assertEqual(window.history_box.get_row_at_index(0).get_title(), "Another take.")
+        self.assertIs(window.history_box.get_row_at_index(1).editor, editor)
+        window._save_amendment(original)
+        self.assertEqual(self.app.history.get(original["id"])["edited"], "Unfinished synthetic edit")
+
+    def test_reset_empty_history_search_restores_both_filters(self):
+        window = self.window
+        window.lookup_action("search-history").activate(None)
+        self.assertEqual(window.stack.get_visible_child_name(), "history")
+        window.search.set_text("No synthetic entry matches this")
+        window.history_filter.set_selected(2)
+        self.assertTrue(window.history_empty.get_visible())
+        window.clear_filters.emit("clicked")
+        self.assertEqual(window.search.get_text(), "")
+        self.assertEqual(window.history_filter.get_selected(), 0)
+        self.assertFalse(window.history_empty.get_visible())
+        self.assertTrue(window.history_box.get_visible())
+        self.assertIsNotNone(window.history_box.get_row_at_index(0))
+
+    def test_collapsed_history_rows_defer_body_construction_until_expanded(self):
+        window = self.window
+        for i in range(12):
+            self.app.history.add(app="editor", title="", mode="dictation", raw=f"raw {i}",
+                                 final=f"Synthetic lazy entry {i}.", provider="fake", model="test",
+                                 recording=1, stt=1, polishing=1, total=3)
+        with patch.object(window, "_populate_history_body", wraps=window._populate_history_body) as populate:
+            window.stack.set_visible_child_name("history")
+            self.assertIsNotNone(window.history_box.get_row_at_index(11))
+            self.assertEqual(populate.call_count, 0, "collapsed rows must not construct their expanded bodies")
+            first = window.history_box.get_row_at_index(0)
+            first.set_expanded(True)
+            self.assertEqual(populate.call_count, 1)
+            first.set_expanded(False)
+            first.set_expanded(True)
+            self.assertEqual(populate.call_count, 1, "expanding again reuses the populated body")
+            window.search.set_text("No synthetic entry matches this")
+            window.refresh_history()
+            window.search.set_text("Synthetic lazy entry")
+            window.refresh_history()
+            self.assertIsNotNone(window.history_box.get_row_at_index(11))
+            self.assertEqual(populate.call_count, 1, "rebuilt collapsed search rows stay lazy")
 
     # --- 10. Listing models needs only the server URL -----------------------------------
     def test_list_models_works_before_any_model_is_chosen(self):

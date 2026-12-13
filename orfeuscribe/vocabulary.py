@@ -5,7 +5,7 @@ recurring misspelling; lines starting with ``#`` are comments.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import re
 from pathlib import Path
 
@@ -18,22 +18,35 @@ FILENAME = "vocabulary.txt"
 class Vocabulary:
     terms: tuple[str, ...] = ()
     corrections: tuple[tuple[str, str], ...] = ()
+    _compiled: tuple[dict[str, str], re.Pattern[str] | None] | None = field(
+        default=None, init=False, repr=False, compare=False, hash=False
+    )
+
+    def _matcher(self):
+        compiled = self._compiled
+        if compiled is None:
+            mapping = {wrong.casefold(): right for wrong, right in self.corrections}
+            if mapping:
+                alternatives = "|".join(re.escape(s) for s in sorted(mapping, key=len, reverse=True))
+                compiled = (mapping, re.compile(r"(?<!\w)(?:" + alternatives + r")(?!\w)", re.I))
+            else:
+                compiled = (mapping, None)
+            object.__setattr__(self, "_compiled", compiled)
+        return compiled
 
     def correct(self, text: str) -> str:
         # A single pass, so rules cannot chain into each other and change the meaning.
-        mapping = {wrong.casefold(): right for wrong, right in self.corrections}
-        if not mapping:
+        mapping, pattern = self._matcher()
+        if pattern is None:
             return text
-        alternatives = "|".join(re.escape(s) for s in sorted(mapping, key=len, reverse=True))
-        return re.sub(r"(?<!\w)(?:" + alternatives + r")(?!\w)",
-                      lambda m: mapping[m.group().casefold()], text, flags=re.I)
+        return pattern.sub(lambda m: mapping[m.group().casefold()], text)
 
     def glossary(self) -> str:
         return "\n".join([*self.terms, *(f"{a} => {b}" for a, b in self.corrections)])
 
 
 def parse_vocabulary(text: str) -> Vocabulary:
-    terms, corrections = [], []
+    terms, corrections, seen = [], [], set()
     for line in text.splitlines():
         line = line.strip()
         if not line or line.startswith("#"):
@@ -44,7 +57,9 @@ def parse_vocabulary(text: str) -> Vocabulary:
                 continue
             corrections.append((wrong, right))
             line = right
-        if line.casefold() not in {term.casefold() for term in terms}:
+        key = line.casefold()
+        if key not in seen:
+            seen.add(key)
             terms.append(line)
     return Vocabulary(tuple(terms), tuple(corrections))
 

@@ -102,6 +102,8 @@ class History:
                 dictation_id INTEGER NOT NULL REFERENCES dictations(id),
                 suggestion_id INTEGER NOT NULL REFERENCES suggestions(id),
                 PRIMARY KEY(dictation_id, suggestion_id))""")
+            db.execute("""CREATE INDEX IF NOT EXISTS idx_suggestion_evidence_suggestion
+                ON suggestion_evidence(suggestion_id)""")
 
     @contextmanager
     def connect(self):
@@ -186,6 +188,8 @@ class History:
             for original in (row['raw'], row['final']):
                 for wrong, right in extract_swaps(original, edited):
                     pairs[pair_key(wrong, right)] = (wrong, right)
+            affected = [r[0] for r in db.execute("SELECT suggestion_id FROM suggestion_evidence WHERE dictation_id=?",
+                                                 (ident,))]
             db.execute("DELETE FROM suggestion_evidence WHERE dictation_id=?", (ident,))
             for key, (wrong, right) in pairs.items():
                 db.execute("""INSERT INTO suggestions(wrong,right,wrong_key,right_key)
@@ -193,8 +197,8 @@ class History:
                            (wrong, right, *key))
                 suggestion = db.execute("SELECT id FROM suggestions WHERE wrong_key=? AND right_key=?", key).fetchone()[0]
                 db.execute("INSERT INTO suggestion_evidence VALUES (?,?)", (ident, suggestion))
-            db.execute("""UPDATE suggestions SET count=(SELECT count(*) FROM suggestion_evidence
-                          WHERE suggestion_id=suggestions.id)""")
+                affected.append(suggestion)
+            self._refresh_suggestion_counts(db, affected)
 
     def revert_to_raw(self, ident, text, created_at=None):
         """Records "Revert to transcript" as an edit, without learning from it.
@@ -210,9 +214,11 @@ class History:
             self._entry_for_edit(db, ident, created_at)
             db.execute("UPDATE dictations SET edited=?, edited_at=?, action='raw' WHERE id=?",
                        (text, datetime.now(timezone.utc).isoformat(), ident))
-            db.execute("DELETE FROM suggestion_evidence WHERE dictation_id=?", (ident,))
-            db.execute("""UPDATE suggestions SET count=(SELECT count(*) FROM suggestion_evidence
-                          WHERE suggestion_id=suggestions.id)""")
+            affected = [r[0] for r in db.execute("SELECT suggestion_id FROM suggestion_evidence WHERE dictation_id=?",
+                                                 (ident,))]
+            if affected:
+                db.execute("DELETE FROM suggestion_evidence WHERE dictation_id=?", (ident,))
+                self._refresh_suggestion_counts(db, affected)
 
     def pending_suggestions(self):
         with self.connect() as db:
@@ -303,25 +309,50 @@ class History:
         return True
 
     @staticmethod
+    def _refresh_suggestion_counts(db, suggestion_ids):
+        if not suggestion_ids:
+            return
+        ids = [(sid,) for sid in sorted(set(suggestion_ids))]
+        db.executemany("""UPDATE suggestions SET count=(SELECT count(*) FROM suggestion_evidence
+                          WHERE suggestion_id=suggestions.id) WHERE id=?""", ids)
+        db.executemany("DELETE FROM suggestions WHERE id=? AND count=0 AND status='pending'", ids)
+
+    @staticmethod
     def _delete_evidence(db, ident):
-        db.execute("DELETE FROM suggestion_evidence WHERE dictation_id=?", (ident,))
-        db.execute("UPDATE suggestions SET count=(SELECT count(*) FROM suggestion_evidence WHERE suggestion_id=suggestions.id)")
-        db.execute("DELETE FROM suggestions WHERE count=0 AND status='pending'")
+        History._delete_evidence_many(db, (ident,))
+
+    @staticmethod
+    def _delete_evidence_many(db, idents):
+        affected = set()
+        for ident in idents:
+            affected.update(r[0] for r in db.execute(
+                "SELECT suggestion_id FROM suggestion_evidence WHERE dictation_id=?", (ident,)))
+        if not affected:
+            return
+        db.executemany("DELETE FROM suggestion_evidence WHERE dictation_id=?", [(ident,) for ident in idents])
+        History._refresh_suggestion_counts(db, affected)
 
     def _erase_from_backups(self, ident, created_at):
         """A deleted entry leaves the format-update copies too (matched by id and time, ids can be reused)."""
+        self._erase_many_from_backups(((ident, created_at),))
+
+    def _erase_many_from_backups(self, entries):
+        if not entries:
+            return
         for _stamp, path in self.backups():
             try:
                 with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=rw", uri=True, timeout=10)) as db:
                     db.execute("PRAGMA secure_delete=ON")
                     with db:
                         db.execute("BEGIN IMMEDIATE")
-                        if not db.execute("SELECT 1 FROM dictations WHERE id=? AND created_at=?",
-                                          (ident, created_at)).fetchone():
+                        matched = [ident for ident, created_at in entries
+                                   if db.execute("SELECT 1 FROM dictations WHERE id=? AND created_at=?",
+                                                 (ident, created_at)).fetchone()]
+                        if not matched:
                             continue
                         if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='suggestion_evidence'").fetchone():
-                            self._delete_evidence(db, ident)
-                        db.execute("DELETE FROM dictations WHERE id=?", (ident,))
+                            self._delete_evidence_many(db, matched)
+                        db.executemany("DELETE FROM dictations WHERE id=?", [(ident,) for ident in matched])
             except sqlite3.Error:
                 continue  # Still deleted with the whole copy when it expires.
 
@@ -329,12 +360,33 @@ class History:
         if days <= 0:
             return 0
         cutoff = ((now or datetime.now(timezone.utc)) - timedelta(days=days)).isoformat()
+        deleted = []
         with self.connect() as db:
-            ids = list(db.execute("SELECT id,created_at FROM dictations WHERE julianday(created_at) < julianday(?)",
-                                  (cutoff,)))
-        for ident, created_at in ids:
-            self.delete(ident, created_at)
-        return len(ids)
+            db.execute("BEGIN IMMEDIATE")
+            rows = db.execute(
+                "SELECT id, created_at, audio_path FROM dictations WHERE julianday(created_at) < julianday(?)",
+                (cutoff,),
+            ).fetchall()
+            if not rows:
+                return 0
+            for row in rows:
+                ident = row["id"]
+                if row["audio_path"]:
+                    path = Path(row["audio_path"])
+                    expected = self.path.parent / "audio" / f"dictation-{ident}.wav"
+                    if path == expected:
+                        path.unlink(missing_ok=True)
+                deleted.append((ident, row["created_at"]))
+            idents = [ident for ident, _created_at in deleted]
+            self._delete_evidence_many(db, idents)
+            db.executemany("DELETE FROM dictations WHERE id=?", [(ident,) for ident in idents])
+        from .rescue import RescueStore
+        try:
+            RescueStore(self.path.parent / "rescue").remove_linked_many(idents)
+        except OSError:
+            pass  # Rescues expire after 24 hours in any case.
+        self._erase_many_from_backups(deleted)
+        return len(deleted)
 
     def backups(self):
         """The private copies made before format updates, next to the history (not user exports)."""

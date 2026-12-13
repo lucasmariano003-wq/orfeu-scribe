@@ -63,6 +63,35 @@ class GuardTests(unittest.TestCase):
         self.assertTrue(guard.is_short("eleven " * 11))
         self.assertFalse(guard.is_short("twelve " * 12))
 
+    def test_guard_avoids_redundant_vocabulary_scans(self):
+        lines = [f"wrongterm{i} => RightTerm{i}" for i in range(150)]
+        vocab = parse_vocabulary("\n".join(lines))
+        raw = "We reviewed the weekly schedule and confirmed every meeting for Friday afternoon."
+        revised = "We reviewed the weekly schedule and confirmed every meeting for Friday afternoon."
+
+        with patch.object(guard, "words", wraps=guard.words) as words_spy, \
+             patch.object(guard, "_prefixes", wraps=guard._prefixes) as prefixes_spy, \
+             patch.object(guard, "_corrections_by_right", wraps=guard._corrections_by_right) as group_spy:
+            self.assertFalse(guard.check(raw, revised, [], vocab).leaked)
+        # Tokenizes raw, revised and each term once; never builds raw prefix/correction maps when unused.
+        self.assertEqual(words_spy.call_count, 2 + len(vocab.terms))
+        self.assertEqual(prefixes_spy.call_count, 0)
+        self.assertEqual(group_spy.call_count, 0)
+
+        # Flood at the start of the vocabulary short-circuits once VOCAB_TERMS novel terms are seen.
+        flooded = "Schedule notes with RightTerm0, RightTerm1, RightTerm2, RightTerm3, RightTerm4."
+        with patch.object(guard, "words", wraps=guard.words) as words_spy:
+            verdict = guard.check(raw, flooded, [], vocab)
+        self.assertEqual(verdict, guard.Verdict(True, "vocabulary"))
+        self.assertLessEqual(words_spy.call_count, 2 + guard.VOCAB_TERMS * 2)
+
+        # Prefix matching keeps 1-3 char and 4+ char equivalence and wrong-spelling recognition.
+        small = parse_vocabulary("Ab => Abc\nLab\nKestrel Park\nwrongname => Zephyrine\n")
+        self.assertEqual(guard.vocabulary_heard("visiting labs and wrongname today", small).terms,
+                         ("Lab", "Zephyrine"))
+        self.assertEqual(guard.vocabulary_heard("visiting la today", small).terms, ())
+        self.assertFalse(guard.check("visiting wrongname today", "Visiting Zephyrine today.", [], small).leaked)
+
 
 class History:
     def __init__(self, *examples):

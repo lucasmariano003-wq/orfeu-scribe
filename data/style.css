@@ -1,17 +1,137 @@
-/* Orfeu Scribe follows libadwaita's look; this file only sizes a few widgets. */
+/* The score is always dark. Outside it, ink and paper follow the desktop. */
+@define-color orfeu_indigo #20264f;
+@define-color orfeu_amber #ffcf76;
+@define-color orfeu_ink mix(@window_fg_color, #6674cc, 0.26);
+@define-color orfeu_wash alpha(#7180d7, 0.12);
 
-.record-button {
-  min-width: 96px;
-  min-height: 96px;
-  padding: 0;
+window.orfeu {
+  background-color: mix(@window_bg_color, #6771bc, 0.04);
 }
 
-.record-button image {
+.orfeu .section-title {
+  color: @orfeu_ink;
+}
+
+.orfeu .score-panel {
+  padding: 10px 16px 24px;
+  border-radius: 22px;
+  background-color: @orfeu_indigo;
+  background-image: linear-gradient(125deg, #191e43, #35417c, #222653);
+  color: #ffffff;
+  box-shadow: inset 0 1px alpha(white, 0.16), 0 3px 8px alpha(black, 0.12);
+}
+
+.score-panel .score-detail {
+  color: #e0e5ff;
+}
+
+.score-panel .record-button {
+  min-width: 88px;
+  min-height: 88px;
+  padding: 0;
+  border-radius: 999px;
+  box-shadow: 0 0 0 6px alpha(white, 0.09), 0 0 0 12px alpha(white, 0.05);
+}
+
+.score-panel .record-button.suggested-action,
+.score-panel .setup-button {
+  color: #171c40;
+  background-color: @orfeu_amber;
+  background-image: none;
+}
+
+.score-panel .record-button.suggested-action:hover,
+.score-panel .setup-button:hover {
+  background-color: #ffdf9c;
+}
+
+.score-panel .record-button.suggested-action:active,
+.score-panel .setup-button:active {
+  background-color: #efb95e;
+}
+
+.score-panel .record-button.destructive-action {
+  box-shadow: 0 0 0 6px alpha(#ff817f, 0.24), 0 0 0 12px alpha(#ff817f, 0.12);
+}
+
+.score-panel .record-button image {
   -gtk-icon-size: 40px;
 }
 
-.result-card {
-  padding: 12px 14px;
+.score-panel .processing {
+  color: @orfeu_amber;
+  min-height: 48px;
+  min-width: 48px;
+}
+
+.score-panel .score-cancel {
+  color: white;
+  background-color: alpha(white, 0.13);
+}
+
+.score-panel .score-cancel:hover {
+  background-color: alpha(white, 0.23);
+}
+
+.score-panel button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+
+.score-panel .voice-level block.empty {
+  background-color: alpha(white, 0.22);
+}
+
+.score-panel .voice-level block.filled {
+  background-color: @orfeu_amber;
+}
+
+.orfeu .result-sheet {
+  border-left: 3px solid #7884cc;
+  padding: 0 12px 6px 16px;
+  margin: 0 4px;
+}
+
+.orfeu .result-text {
+  font-size: 1.12em;
+}
+
+.orfeu .entry-kind {
+  color: @orfeu_ink;
+  background-color: @orfeu_wash;
+  border-radius: 10px;
+  padding: 8px;
+  margin: 8px 0;
+}
+
+.orfeu .history-empty image {
+  color: @orfeu_ink;
+}
+
+.orfeu .settings-index {
+  background-color: alpha(#7180d7, 0.06);
+  border-right: 1px solid alpha(@window_fg_color, 0.12);
+}
+
+.orfeu .settings-index .section-title {
+  margin: 22px 18px 8px;
+}
+
+.orfeu .settings-index list {
+  background-color: transparent;
+}
+
+.orfeu .settings-index row:selected {
+  color: @orfeu_ink;
+  background-color: alpha(#7481d4, 0.22);
+}
+
+.orfeu .settings-index row:selected:hover {
+  background-color: alpha(#7481d4, 0.3);
+}
+
+.orfeu .settings-selector {
+  margin: 12px 12px 0;
 }
 
 .vocabulary-sheet > textview,

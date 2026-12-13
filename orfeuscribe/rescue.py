@@ -116,7 +116,14 @@ class RescueStore:
 
     def remove_linked(self, history_id):
         """Deletes the rescues of a history entry (its audio and metadata), expired or not."""
-        if not self.directory.is_dir() or not isinstance(history_id, int):
+        if not isinstance(history_id, int) or isinstance(history_id, bool):
+            return 0
+        return self.remove_linked_many((history_id,))
+
+    def remove_linked_many(self, history_ids):
+        """Deletes the rescues linked to any of ``history_ids`` in a single directory scan."""
+        wanted = {ident for ident in history_ids if isinstance(ident, int) and not isinstance(ident, bool)}
+        if not wanted or not self.directory.is_dir():
             return 0
         removed = 0
         for path in list(self.directory.glob("*.json")):
@@ -126,7 +133,7 @@ class RescueStore:
                 meta = json.loads(path.read_text(encoding="utf-8"))
             except (OSError, ValueError):
                 continue
-            if isinstance(meta, dict) and meta.get("history_id") == history_id:
+            if isinstance(meta, dict) and meta.get("history_id") in wanted:
                 removed += self.remove(path.stem)
         return removed
 

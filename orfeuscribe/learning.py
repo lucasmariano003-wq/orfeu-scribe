@@ -6,6 +6,15 @@ import unicodedata
 MAX_EXAMPLES = 5
 MAX_EXAMPLE_CHARS = 2500
 WORD = re.compile(r"[^\W_]+(?:['’\-][^\W_]+)*", re.UNICODE)
+_INITIAL_SKIP = frozenset(' \t\r"“”«»—–(')
+_SENTENCE_END = frozenset('.!?\n')
+
+
+def _is_sentence_initial(text, pos):
+    index = pos - 1
+    while index >= 0 and text[index] in _INITIAL_SKIP:
+        index -= 1
+    return index < 0 or text[index] in _SENTENCE_END
 
 
 def bounded_examples(examples):
@@ -56,9 +65,10 @@ def extract_swaps(original, edited):
         elif tag == 'equal':
             for a, b in zip(range(i, j), range(k, l)):
                 left, right = before[a].group(), after[b].group()
-                prefix_a = original[:before[a].start()].rstrip(' \t\r\"“”«»—–(')
-                prefix_b = edited[:after[b].start()].rstrip(' \t\r\"“”«»—–(')
-                initial = any(not p or p[-1] in '.!?\n' for p in (prefix_a, prefix_b))
+                if left == right:
+                    continue
+                initial = (_is_sentence_initial(original, before[a].start())
+                           or _is_sentence_initial(edited, after[b].start()))
                 if initial and left[1:] == right[1:]:
                     continue
                 add(a, a + 1, b, b + 1)
