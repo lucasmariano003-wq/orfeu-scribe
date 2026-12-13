@@ -41,8 +41,7 @@ def child(language):
         window.refresh()
     app.file_progress = {"name": "talk.ogg", "stage": "transcribing", "number": 2, "position": 30, "duration": 60}
     window.refresh()
-    window.edit_drafts[ids[0]] = "Edited text."
-    window.refresh_history()
+    window._start_amendment(app.history.get(ids[0]))
     window._toggle_specialized("outline", True)
     window._toggle_specialized("outline", False)
     window._sync_revision()

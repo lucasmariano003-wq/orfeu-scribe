@@ -73,10 +73,10 @@ def child(language, output):
             window.set_level(.6)
         if detail == "expanded":
             window.refresh_history()
-            first = window.history_box.get_first_child()
-            row = first.get_row(0) if first else None
-            if row:
-                row.set_expanded(True)
+            row = window.history_box.get_first_child()
+            if not isinstance(row, Adw.ExpanderRow):
+                raise RuntimeError("Expected an expandable entry in the sample history")
+            row.set_expanded(True)
         name = f"{language}-{page}-{theme}" + (f"-{detail}" if detail else "")
         GLib.timeout_add(600, lambda: (snapshot(name), GLib.idle_add(next_frame), GLib.SOURCE_REMOVE)[-1])
         return GLib.SOURCE_REMOVE

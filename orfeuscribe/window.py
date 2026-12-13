@@ -8,7 +8,9 @@ from pathlib import Path
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango
+gi.require_version("Graphene", "1.0")
+gi.require_version("Gsk", "4.0")
+from gi.repository import Adw, Gdk, Gio, GLib, Graphene, Gsk, Gtk, Pango
 
 from . import __version__, languages as langs, modes as modes_module
 from .config import CREDENTIAL_SERVERS, ROOT, endpoint_identity, valid_endpoint, valid_pattern, write_private
@@ -95,11 +97,89 @@ def seconds(value):
     return _("{value:.1f} s").format(value=value)
 
 
+def _draft_key(row):
+    return row["id"], row["created_at"]
+
+
+class VoiceScore(Gtk.Widget):
+    """A short phrase around the microphone; live samples replace the notes."""
+
+    def __init__(self):
+        super().__init__(height_request=132, can_target=False, accessible_role=Gtk.AccessibleRole.PRESENTATION)
+        self.samples = None
+        self.ink, self.staff, self.gold = Gdk.RGBA(), Gdk.RGBA(), Gdk.RGBA()
+        self.ink.parse("#d6ddff")
+        self.staff.parse("#717db5")
+        self.gold.parse("#ffcf76")
+
+    def listen(self, active):
+        active = active and self.get_settings().get_property("gtk-enable-animations")
+        if active != (self.samples is not None):
+            self.samples = [0.0] * 32 if active else None
+            self.queue_draw()
+
+    def push(self, value):
+        if self.samples is not None:
+            self.samples.insert(0, value)
+            self.samples.pop()
+            self.queue_draw()
+
+    def do_snapshot(self, snapshot):
+        def stroke(color, x, y, width, height, radius=0):
+            rect = Graphene.Rect().init(x, y, width, height)
+            if radius:
+                clip = Gsk.RoundedRect()
+                clip.init_from_rect(rect, radius)
+                snapshot.push_rounded_clip(clip)
+            snapshot.append_color(color, rect)
+            if radius:
+                snapshot.pop()
+
+        center, baseline = self.get_width() // 2, self.get_height() // 2
+        span = center - 78
+        if span < 42:
+            return
+        for side in (-1, 1):
+            start = center + 64 if side == 1 else 14
+            end = start + span
+            for step in range(-2, 3):
+                stroke(self.staff, start, baseline + step * 10, span, 1)
+            bar = start if side == -1 else end - 3
+            stroke(self.staff, bar, baseline - 20, 3, 41)
+            stroke(self.staff, bar - side * 6, baseline - 20, 1, 41)
+
+            if self.samples is not None:
+                for i, value in enumerate(self.samples[:(span - 12) // 8]):
+                    height = 4 + round(74 * value)
+                    x = center + side * (70 + i * 8)
+                    stroke(self.gold if i < 3 else self.ink, x - 2, baseline - height / 2, 4, height, 2)
+                continue
+
+            # Two answering phrases. Keep the interval, not a scaled-down glyph, on narrow screens.
+            pitches = (2, 0, 1, -2) if side == -1 else (0, -2, -1, 1)
+            if span < 130:
+                pitches = pitches[:2]
+            beat = (span - 12) / len(pitches)
+            beam = (0, 1) if side == -1 else (2, 3)
+            accent = len(pitches) - 1 if side == -1 else 0
+            for i, pitch in enumerate(pitches):
+                x = round(start + (10 if side == -1 else 2) + beat * (i + 0.5))
+                y = baseline + pitch * 5
+                color = self.gold if i == accent else self.ink
+                paired = len(pitches) == 4 and i in beam
+                top = baseline - 26 if paired else y - 26
+                stroke(color, x - 6, y - 4, 12, 9, 4.5)
+                stroke(color, x + 4, top, 2, y - top + 1)
+                if paired and i == beam[0]:
+                    stroke(color, x + 4, top, round(beat) + 2, 4)
+
+
 class OrfeuScribeWindow(Adw.ApplicationWindow):
     def __init__(self, app):
-        super().__init__(application=app, title=APP_NAME, default_width=960, default_height=780)
+        super().__init__(application=app, title=APP_NAME, default_width=880, default_height=680)
         self.set_size_request(360, 520)
         self.app = app
+        self.add_css_class("orfeu")
         self.edit_drafts = {}
         self.rule_widgets = []
         self._saving_keys = set()
@@ -127,17 +207,17 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
         view.set_content(self.stack)
         switcher_bar = Adw.ViewSwitcherBar(stack=self.stack)
         view.add_bottom_bar(switcher_bar)
-        narrow = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 560sp"))
+        narrow = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 680sp"))
         narrow.add_setter(switcher_bar, "reveal", True)
         narrow.add_setter(self.switcher, "visible", False)
-        self.add_breakpoint(narrow)
 
         self.stack.add_titled_with_icon(self._dictation_page(), "dictation", _("Dictation"),
                                         "audio-input-microphone-symbolic")
         self.stack.add_titled_with_icon(self._history_page(), "history", _("History"), "document-open-recent-symbolic")
         self.stack.add_titled_with_icon(self._vocabulary_page(), "vocabulary", _("Vocabulary"),
                                         "accessories-dictionary-symbolic")
-        self.stack.add_titled_with_icon(self._settings_page(), "settings", _("Settings"), "emblem-system-symbolic")
+        self.stack.add_titled_with_icon(self._settings_page(narrow), "settings", _("Settings"), "emblem-system-symbolic")
+        self.add_breakpoint(narrow)
         self.stack.connect("notify::visible-child-name", self._navigate)
         self.connect("close-request", self._close)
         app.listeners.append(self.refresh)
@@ -164,10 +244,12 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
 
     def _actions(self):
         for name, callback in (("transcribe-file", self._choose_audio), ("export-history", self._export_dialog),
-                               ("import-history", self._choose_import), ("about", self._about)):
+                               ("import-history", self._choose_import), ("about", self._about),
+                               ("search-history", self._focus_search)):
             action = Gio.SimpleAction.new(name, None)
             action.connect("activate", callback)
             self.add_action(action)
+        self.app.set_accels_for_action("win.search-history", ["<Control>f"])
 
     def _about(self, *_args):
         dialog = Adw.AboutDialog(application_name=APP_NAME, application_icon=APP_ID, version=__version__,
@@ -183,13 +265,20 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
 
     def _navigate(self, *_args):
         name = self.stack.get_visible_child_name()
+        self.lookup_action("search-history").set_enabled(name in ("dictation", "history"))
+        self._update_banner()
         if name == "history":
             self.refresh_history()
         elif name == "vocabulary":
             self.refresh_suggestions()
 
     def show_settings(self):
+        self.preferences.set_visible_child_name("service")
         self.stack.set_visible_child_name("settings")
+
+    def _update_banner(self):
+        self.banner.set_revealed(not getattr(self.app.provider, "configured", False)
+                                 and self.stack.get_visible_child_name() in ("history", "vocabulary"))
 
     def toast(self, text):
         self.toast_overlay.add_toast(Adw.Toast(title=text, timeout=4, use_markup=False))
@@ -201,91 +290,126 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
 
     # --- Dictation ---------------------------------------------------------------
     def _dictation_page(self):
-        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=24)
-        self.setup_status = Adw.StatusPage(icon_name="network-server-symbolic",
-                                           title=_("Set up a speech service"),
-                                           description=_("Orfeu Scribe sends your recorded audio to a speech-to-text "
-                                                         "service you choose. Nothing is sent until you set one up."))
-        self.setup_status.add_css_class("compact")
-        setup_button = Gtk.Button(label=_("Open Settings"), halign=Gtk.Align.CENTER, css_classes=["pill", "suggested-action"])
-        setup_button.connect("clicked", lambda *_args: self.show_settings())
-        self.setup_status.set_child(setup_button)
-        page.append(self.setup_status)
-
-        hero = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, halign=Gtk.Align.CENTER)
-        self.record_button = Gtk.Button(icon_name="audio-input-microphone-symbolic", halign=Gtk.Align.CENTER,
-                                        css_classes=["circular", "suggested-action", "record-button"])
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        hero = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, css_classes=["score-panel"])
+        page.append(hero)
+        stage = Gtk.Overlay()
+        self.score = VoiceScore()
+        stage.set_child(self.score)
+        center = Gtk.Align.CENTER
+        self.setup_icon = Gtk.Image(icon_name=APP_ID, pixel_size=108, halign=center, valign=center)
+        stage.add_overlay(self.setup_icon)
+        self.record_button = Gtk.Button(icon_name="audio-input-microphone-symbolic", halign=center, valign=center,
+                                        css_classes=["circular", "record-button"])
         self.record_button.connect("clicked", lambda *_args: self.app.dictate_from_window())
-        hero.append(self.record_button)
-        self.status_title = label("", ("title-1",), 0.5)
+        stage.add_overlay(self.record_button)
+        self.processing = Gtk.Spinner(halign=center, valign=center, css_classes=["processing"])
+        stage.add_overlay(self.processing)
+        hero.append(stage)
+        self.status_title = label("", ("title-1",), 0.5, wrap=True)
+        self.status_title.set_justify(Gtk.Justification.CENTER)
         hero.append(self.status_title)
-        self.status_detail = label("", ("dim-label",), 0.5, wrap=True)
+        self.status_detail = label("", ("score-detail",), 0.5, wrap=True)
+        self.status_detail.set_justify(Gtk.Justification.CENTER)
         hero.append(self.status_detail)
-        self.level = Gtk.LevelBar(min_value=0, max_value=1, value=0, width_request=280, halign=Gtk.Align.CENTER)
+        self.setup_status = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, halign=center)
+        explanation = label(_("Orfeu Scribe sends your recorded audio to a speech-to-text "
+                              "service you choose. Nothing is sent until you set one up."),
+                            ("score-detail",), 0.5, wrap=True)
+        explanation.set_max_width_chars(52)
+        explanation.set_justify(Gtk.Justification.CENTER)
+        self.setup_status.append(explanation)
+        setup = button(_("Open Settings"), lambda *_args: self.show_settings(), ("pill", "setup-button"))
+        setup.set_halign(center)
+        self.setup_status.append(setup)
+        hero.append(self.setup_status)
+
+        self.level = Gtk.LevelBar(min_value=0, max_value=1, value=0, width_request=216, halign=center,
+                                  css_classes=["voice-level"])
         self.level.update_property([Gtk.AccessibleProperty.LABEL], [_("Voice level")])
         hero.append(self.level)
-        self.live_label = label("", ("dim-label",), 0.5, wrap=True)
+        self.live_label = label("", (), 0.5, wrap=True)
         self.live_label.set_max_width_chars(60)
+        self.live_label.set_justify(Gtk.Justification.CENTER)
         hero.append(self.live_label)
-        self.cancel_button = Gtk.Button(label=_("Cancel"), halign=Gtk.Align.CENTER, css_classes=["pill"])
+        self.cancel_button = Gtk.Button(label=_("Cancel"), halign=center, css_classes=["pill", "score-cancel"])
         self.cancel_button.connect("clicked", lambda *_args: self.app.cancel())
         hero.append(self.cancel_button)
-        shortcut = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
-        shortcut.append(label(_("Shortcut:"), ("dim-label",)))
-        self.dictate_shortcut = ShortcutLabel(disabled_text=_("not set"))
-        shortcut.append(self.dictate_shortcut)
-        self.shortcut_button = Gtk.Button(label=_("Choose…"), css_classes=["flat"])
-        self.shortcut_button.connect("clicked", lambda *_args: self._capture_shortcut("toggle-shortcut", _("Dictate")))
-        shortcut.append(self.shortcut_button)
-        hero.append(shortcut)
-        page.append(hero)
 
         self.error_banner = Adw.Banner(revealed=False, button_label=_("Dismiss"))
         self.error_banner.add_css_class("error")
         self.error_banner.connect("button-clicked", self._dismiss_error)
         page.append(self.error_banner)
 
-        self.last_group = Adw.PreferencesGroup(title=_("Last Result"))
-        copy = button("", lambda *_args: self.copy(History.final_text(self.app.last_record)) if self.app.last_record else None,
-                      ("flat",), "edit-copy-symbolic", _("Copy"))
-        self.copy_last = copy
-        self.last_group.set_header_suffix(copy)
-        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, css_classes=["card", "result-card"])
-        self.last_text = label("", (), wrap=True, selectable=True)
+        self.last_group = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, css_classes=["result-sheet"])
+        heading = Gtk.Box(spacing=8)
+        title = label(_("Last Result"), ("heading", "section-title"), wrap=True)
+        title.set_hexpand(True)
+        heading.append(title)
+        self.copy_last = button("", lambda *_args: self.copy(History.final_text(self.app.last_record))
+                                if self.app.last_record else None, ("flat",), "edit-copy-symbolic", _("Copy"))
+        heading.append(self.copy_last)
+        self.last_group.append(heading)
+        self.last_text = label("", ("result-text",), wrap=True, selectable=True)
         self.last_text.set_lines(8)
         self.last_text.set_ellipsize(Pango.EllipsizeMode.END)
-        card.append(self.last_text)
+        self.last_group.append(self.last_text)
         self.last_meta = label("", ("dim-label", "caption"), wrap=True)
-        card.append(self.last_meta)
-        self.last_group.add(card)
+        self.last_group.append(self.last_meta)
         page.append(self.last_group)
 
         self.extension_group = Adw.PreferencesGroup()
+        shortcut = Adw.ActionRow(title=_("Shortcut:"))
+        shortcut.add_prefix(Gtk.Image(icon_name="input-keyboard-symbolic"))
+        self.dictate_shortcut = ShortcutLabel(disabled_text=_("not set"), valign=center)
+        shortcut.add_suffix(self.dictate_shortcut)
+        self.shortcut_button = button(_("Choose…"), lambda *_args: self._capture_shortcut("toggle-shortcut", _("Dictate")),
+                                      ("flat",), tooltip=_("Set shortcut"))
+        shortcut.add_suffix(self.shortcut_button)
+        shortcut.set_activatable_widget(self.shortcut_button)
+        self.extension_group.add(shortcut)
         self.extension_row = Adw.ActionRow(title=_("GNOME Shell extension"), subtitle=_("Checking…"))
         self.extension_row.add_prefix(Gtk.Image(icon_name="application-x-addon-symbolic"))
         self.extension_group.add(self.extension_row)
         page.append(self.extension_group)
-        return clamp(page, 640)
+        return clamp(page, 680)
 
     def _dismiss_error(self, *_args):
         self.app.last_error = ""
         self.refresh()
 
     def set_level(self, value):
-        self.level.set_value(value)
+        if self.level.get_visible():
+            self.level.set_value(value)
+            self.score.push(self.level.get_value())
 
     # --- History -----------------------------------------------------------------
     def _history_page(self):
-        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=18, margin_bottom=4)
+        heading = Adw.WrapBox(child_spacing=12, line_spacing=6)
+        title = label(_("History"), ("title-1", "section-title"), wrap=True)
+        title.set_hexpand(True)
+        heading.append(title)
+        transcribe = Gtk.Button(action_name="win.transcribe-file", halign=Gtk.Align.END)
+        transcribe.set_child(Adw.ButtonContent(icon_name="document-open-symbolic", label=_("Transcribe a File…")))
+        heading.append(transcribe)
+        header.append(heading)
         toolbar = Gtk.Box(spacing=8)
-        self.search = Gtk.SearchEntry(placeholder_text=_("Search text or app"), hexpand=True)
+        self.search = Gtk.SearchEntry(placeholder_text=_("Search text or app"), hexpand=True, width_chars=8)
+        self.search.update_property([Gtk.AccessibleProperty.LABEL], [_("Search text or app")])
+        self.search.set_tooltip_text(Gtk.accelerator_get_label(Gdk.KEY_f, Gdk.ModifierType.CONTROL_MASK))
         self.search.connect("search-changed", lambda *_args: self.refresh_history())
         toolbar.append(self.search)
         self.history_filter = Gtk.DropDown.new_from_strings([_("All"), _("Dictations"), _("Questions")])
         self.history_filter.update_property([Gtk.AccessibleProperty.LABEL], [_("Filter")])
         self.history_filter.connect("notify::selected", lambda *_args: self.refresh_history())
         toolbar.append(self.history_filter)
-        page.append(toolbar)
+        header.append(toolbar)
+        page.append(Adw.Clamp(child=header, maximum_size=760, tightening_threshold=640,
+                              margin_start=12, margin_end=12))
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        page.append(clamp(content, 760))
 
         self.file_group = Adw.PreferencesGroup(title=_("Transcribing a File"))
         self.file_row = plain_row(Adw.ActionRow, title="", subtitle="")
@@ -295,25 +419,45 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
         self.file_meter = Gtk.ProgressBar(margin_top=8)
         self.file_meter.update_property([Gtk.AccessibleProperty.LABEL], [_("Transcription progress")])
         self.file_group.add(self.file_meter)
-        page.append(self.file_group)
+        content.append(self.file_group)
 
+        self._rescue_ids = ()
         self.rescue_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        page.append(self.rescue_box)
-        self.history_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        page.append(self.history_box)
-        self.history_empty = Adw.StatusPage(icon_name="document-open-recent-symbolic", vexpand=True)
-        page.append(self.history_empty)
+        content.append(self.rescue_box)
+        self._history_rows = {}
+        self.history_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, css_classes=["boxed-list"])
+        content.append(self.history_box)
+        self.history_empty = Adw.StatusPage(vexpand=True, css_classes=["compact", "history-empty"])
+        self.clear_filters = button(_("All entries"), self._clear_filters, ("pill",))
+        self.clear_filters.set_halign(Gtk.Align.CENTER)
+        self.history_empty.set_child(self.clear_filters)
+        content.append(self.history_empty)
         drop = Gtk.DropTarget.new(Gio.File, Gdk.DragAction.COPY)
         drop.connect('drop', self._drop_audio)
         page.add_controller(drop)
-        return clamp(page, 820)
+        return page
+
+    def _focus_search(self, *_args):
+        self.stack.set_visible_child_name("history")
+        self.search.grab_focus()
+        self.search.select_region(0, -1)
+
+    def _clear_filters(self, *_args):
+        self.search.set_text("")
+        self.history_filter.set_selected(0)
+        self.search.grab_focus()
 
     def refresh_rescue(self):
-        clear(self.rescue_box)
         store = getattr(self.app, "rescue", None)
         items = store.items() if store else []
+        self.rescue_box.set_visible(bool(items))
+        ids = tuple(item["id"] for item in items)
+        if ids == self._rescue_ids:
+            return items
+        self._rescue_ids = ids
+        clear(self.rescue_box)
         if not items:
-            return
+            return items
         from .rescue import TTL, reason_label
         group = Adw.PreferencesGroup(title=_("Waiting for Recovery"),
                                      description=_("The audio of these dictations is kept for 24 hours in a private "
@@ -333,6 +477,7 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
                                   "user-trash-symbolic", _("Discard")))
             group.add(row)
         self.rescue_box.append(group)
+        return items
 
     def _recover(self, ident):
         if self.app.recover(ident):
@@ -346,25 +491,48 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
         self.refresh_history()
 
     def refresh_history(self):
-        self.refresh_rescue()
-        clear(self.history_box)
-        rescues = {item.get("history_id"): item["id"] for item in
-                   (self.app.rescue.items() if getattr(self.app, "rescue", None) else []) if item.get("history_id")}
+        items = self.refresh_rescue()
+        rescues = {item["history_id"]: item["id"] for item in items if item.get("history_id")}
         category = ["all", "dictations", "questions"][self.history_filter.get_selected()]
-        rows = self.app.history.search(self.search.get_text(), category=category)
-        searching = bool(self.search.get_text().strip()) or category != "all"
-        self.history_empty.set_visible(not rows)
+        query = self.search.get_text()
+        rows = self.app.history.search(query, category=category)
+        searching = bool(query) or category != "all"
+        self.history_box.set_visible(bool(rows))
+        processing = self.file_group.get_visible() and self.file_cancel.get_visible()
+        self.history_empty.set_visible(not rows and (searching or not (items or processing)))
+        self.history_empty.set_icon_name("system-search-symbolic" if searching else "document-open-recent-symbolic")
+        self.clear_filters.set_visible(searching)
         self.history_empty.set_title(_("No matching entries") if searching else _("No dictations yet"))
         self.history_empty.set_description(_("Try other words or another filter.") if searching else
                                            _("Each dictation is saved here with its transcript and final text."))
-        if not rows:
-            return
-        group = Adw.PreferencesGroup()
-        for row in rows:
-            group.add(self._history_row(row, rescues.get(row["id"])))
-        self.history_box.append(group)
+        visible = {_draft_key(row) for row in rows}
+        # Keep drafts hidden by a search, but drop those whose entries expired.
+        for key in self.edit_drafts.keys() - visible:
+            current = self.app.history.get(key[0])
+            if not current or _draft_key(current) != key:
+                del self.edit_drafts[key]
+        # Search always returns descending IDs. Keep unchanged rows in place across
+        # service notifications so expansion, selections and editor focus survive.
+        for key in self._history_rows.keys() - visible:
+            self.history_box.remove(self._history_rows.pop(key)[1])
+        modes = modes_module.available(self.app.config)
+        for index, row in enumerate(rows):
+            key = _draft_key(row)
+            rescue_id = rescues.get(row["id"])
+            state = (row, rescue_id, key in self.edit_drafts, modes)
+            previous, widget = self._history_rows.get(key, (None, None))
+            if previous == state:
+                continue
+            expanded = widget is not None and widget.get_expanded()
+            if widget is not None:
+                self.history_box.remove(widget)
+            widget = self._history_row(row, rescue_id, modes)
+            if expanded:
+                widget.set_expanded(True)
+            self.history_box.insert(widget, index)
+            self._history_rows[key] = state, widget
 
-    def _history_row(self, row, rescue_id=None):
+    def _history_row(self, row, rescue_id=None, modes=None):
         final = History.final_text(row)
         first_line = (final or row["raw"] or "").strip().splitlines()[0] if (final or row["raw"] or "").strip() else "—"
         when = datetime.fromisoformat(row["created_at"]).astimezone().strftime("%x %H:%M")
@@ -375,31 +543,58 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
             parts.append(_("reverted to transcript") if row.get("action") == "raw" else _("edited"))
         expander = plain_row(Adw.ExpanderRow, title=first_line, subtitle=" · ".join(parts))
         expander.set_title_lines(1)
+        expander.set_subtitle_lines(2)
         if row.get("error"):
-            expander.add_prefix(Gtk.Image(icon_name="dialog-warning-symbolic", tooltip_text=row["error"]))
+            expander.add_prefix(Gtk.Image(icon_name="dialog-warning-symbolic", tooltip_text=row["error"],
+                                          css_classes=["warning"]))
+        else:
+            icon = {"question": "dialog-question-symbolic", "translation": "preferences-desktop-locale-symbolic",
+                    "file": "audio-x-generic-symbolic", "note": "document-edit-symbolic"}.get(row["mode"])
+            expander.add_prefix(Gtk.Image(icon_name=icon or "audio-input-microphone-symbolic", valign=Gtk.Align.CENTER,
+                                          css_classes=["entry-kind"]))
         expander.add_suffix(button("", lambda _b, r=row: self.copy(History.final_text(r) or r["raw"]), ("flat",),
                                    "edit-copy-symbolic", _("Copy")))
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, margin_top=12, margin_bottom=12,
                        margin_start=12, margin_end=12)
-        editing = row["id"] in self.edit_drafts
+        expander.add_row(body)
+        key = _draft_key(row)
+        editing = key in self.edit_drafts
+        populated = False
+
+        def populate(*_args):
+            nonlocal populated
+            if populated or not expander.get_expanded():
+                return
+            populated = True
+            self._populate_history_body(expander, body, row, final, key, editing, rescue_id, modes)
+
+        if editing:
+            expander.set_expanded(True)
+            populate()
+        else:
+            expander.connect("notify::expanded", populate)
+        return expander
+
+    def _populate_history_body(self, expander, body, row, final, key, editing, rescue_id=None, modes=None):
         if editing:
             editor = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, top_margin=8, bottom_margin=8, left_margin=8,
                                   right_margin=8, css_classes=["card"])
             editor.update_property([Gtk.AccessibleProperty.LABEL], [_("Edit text")])
+            expander.editor = editor
             buffer = editor.get_buffer()
-            buffer.set_text(self.edit_drafts[row["id"]])
-            buffer.connect("changed", lambda b, ident=row["id"]: self.edit_drafts.__setitem__(
-                ident, b.get_text(b.get_start_iter(), b.get_end_iter(), True)))
+            buffer.set_text(self.edit_drafts[key])
+            buffer.connect("changed", lambda b: self.edit_drafts.__setitem__(
+                key, b.get_text(b.get_start_iter(), b.get_end_iter(), True)))
             scroll = Gtk.ScrolledWindow(min_content_height=140, max_content_height=320, propagate_natural_height=True)
             scroll.set_child(editor)
             body.append(scroll)
             actions = Gtk.Box(spacing=8, halign=Gtk.Align.END)
-            actions.append(button(_("Cancel"), lambda _b, ident=row["id"]: self._cancel_amendment(ident)))
+            actions.append(button(_("Cancel"), lambda _b: self._cancel_amendment(key)))
             actions.append(button(_("Save"), lambda _b, r=row: self._save_amendment(r), ("suggested-action",)))
             body.append(actions)
         else:
             body.append(label(final or _("The revision did not finish. The transcript is kept below."),
-                              (), wrap=True, selectable=True))
+                              ("result-text",), wrap=True, selectable=True))
         if row.get("error"):
             body.append(label(row["error"], ("error",), wrap=True))
         if row["edited"] is not None:
@@ -417,7 +612,7 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
         edit = button(_("Edit"), lambda _b, r=row: self._start_amendment(r))
         edit.set_sensitive(not editing)
         actions.append(edit)
-        available = modes_module.available(self.app.config)
+        available = modes if modes is not None else modes_module.available(self.app.config)
         if row["mode"] in modes_module.MODES:
             choice = Gtk.DropDown.new_from_strings([modes_module.title(mode) for mode in available])
             choice.update_property([Gtk.AccessibleProperty.LABEL], [_("Mode")])
@@ -431,33 +626,43 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
             actions.append(button(_("Recover From Audio"), lambda _b, i=rescue_id: self._recover(i)))
         actions.append(button(_("Delete"), lambda _b, r=row: self._delete_dialog(r), ("destructive-action",)))
         body.append(actions)
-        expander.add_row(body)
-        expander.set_expanded(editing)
-        return expander
 
     def _start_amendment(self, row):
-        self.edit_drafts[row['id']] = History.final_text(row) or row['raw']
+        self.edit_drafts[_draft_key(row)] = History.final_text(row) or row['raw']
         self.refresh_history()
+        self._focus_entry(_draft_key(row), editing=True)
 
-    def _cancel_amendment(self, ident):
-        self.edit_drafts.pop(ident, None)
+    def _focus_entry(self, key, editing=False):
+        if key in self._history_rows:
+            entry = self._history_rows[key][1]
+            (entry.editor if editing else entry).grab_focus()
+        else:
+            self.search.grab_focus()
+
+    def _cancel_amendment(self, key):
+        self.edit_drafts.pop(key, None)
         self.refresh_history()
+        self._focus_entry(key)
 
     def _save_amendment(self, row):
+        key = _draft_key(row)
+        if key not in self.edit_drafts:
+            return
         try:
-            self.app.history.amend(row['id'], self.edit_drafts[row['id']])
+            self.app.history.amend(row['id'], self.edit_drafts[key], row['created_at'])
         except ValueError as exc:
             self.toast(str(exc))
             return
         except (OSError, sqlite3.Error):
             self.toast(_("Could not save the edit. Your text is still open."))
             return
-        self.edit_drafts.pop(row['id'], None)
+        self.edit_drafts.pop(key, None)
         if self.app.last_record and self.app.last_record['id'] == row['id']:
             self.app.last_record = self.app.history.get(row['id'])
         self.refresh_history()
         self.refresh_suggestions()
         self.refresh()
+        self._focus_entry(key)
         self.toast(_("Edit saved."))
 
     def _reprocess(self, row, mode):
@@ -480,11 +685,11 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
             if choice != "delete":
                 return
             try:
-                self.app.delete_entry(row['id'], row['created_at'])
-                self.edit_drafts.pop(row['id'], None)
+                deleted = self.app.delete_entry(row['id'], row['created_at'])
+                self.edit_drafts.pop(_draft_key(row), None)
                 self.refresh_history()
                 self.refresh_suggestions()
-                self.toast(_("Entry deleted."))
+                self.toast(_("Entry deleted.") if deleted else _("This entry is no longer in the history."))
             except (OSError, sqlite3.Error):
                 self.toast(_("Could not delete the entry. Check access to the history."))
         dialog.connect("response", response)
@@ -657,17 +862,40 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
         self.toast(_("Vocabulary saved."))
 
     # --- Settings ----------------------------------------------------------------
-    def _settings_page(self):
-        page = Adw.PreferencesPage()
-        page.add(self._service_group())
-        page.add(self._revision_group())
-        page.add(self._shortcuts_group())
-        page.add(self._modes_group())
-        page.add(self._language_group())
-        page.add(self._recording_group())
-        page.add(self._privacy_group())
-        page.add(self._notes_group())
-        page.add(self._startup_group())
+    def _settings_page(self, narrow):
+        groups = {
+            "service": self._service_group(), "revision": self._revision_group(),
+            "shortcuts": self._shortcuts_group(), "modes": self._modes_group(),
+            "languages": self._language_group(), "recording": self._recording_group(),
+            "privacy": self._privacy_group(), "notes": self._notes_group(), "startup": self._startup_group(),
+        }
+        self.preferences = Gtk.Stack(hexpand=True, vexpand=True)
+        for name, group in groups.items():
+            section = Adw.PreferencesPage()
+            section.add(group)
+            self.preferences.add_titled(section, name, group.get_title())
+
+        sidebar = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, css_classes=["settings-index"])
+        sidebar.append(label(_("Settings"), ("title-2", "section-title"), wrap=True))
+        sidebar.append(Gtk.StackSidebar(stack=self.preferences, vexpand=True))
+        selector = Gtk.DropDown.new_from_strings([group.get_title() for group in groups.values()])
+        selector.update_property([Gtk.AccessibleProperty.LABEL], [_("Settings")])
+        selector.set_visible(False)
+        selector.add_css_class("settings-selector")
+        names = tuple(groups)
+        selector.connect("notify::selected", lambda row, *_args:
+                         self.preferences.set_visible_child_name(names[row.get_selected()]))
+        self.preferences.connect("notify::visible-child-name", lambda stack, *_args:
+                                 selector.set_selected(names.index(stack.get_visible_child_name())))
+        narrow.add_setter(sidebar, "visible", False)
+        narrow.add_setter(selector, "visible", True)
+
+        page = Gtk.Box()
+        page.append(sidebar)
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        body.append(selector)
+        body.append(self.preferences)
+        page.append(body)
         return page
 
     def _set_config(self, key, value, reload=False):
@@ -676,6 +904,8 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
         self.app.config[key] = value
         if reload:
             self.app.reload_provider()
+        elif key == "input_language":
+            self.refresh()
 
     def _switch(self, title, subtitle, key, reload=False):
         row = Adw.SwitchRow(title=title, subtitle=subtitle, active=bool(self.app.config.get(key)))
@@ -1103,9 +1333,19 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
         available = modes_module.available(self.app.config)
         self.fixed_options = ["auto", *available]
         self.fixed_choice.set_model(Gtk.StringList.new([_("Automatic"), *map(modes_module.title, available)]))
-        fixed = self.app.settings.get_string("fixed-mode")
-        self.fixed_choice.set_selected(self.fixed_options.index(fixed) if fixed in self.fixed_options else 0)
         self._syncing = False
+        self._select_setting(self.fixed_choice, self.fixed_options, "fixed-mode")
+
+    def _select_setting(self, row, choices, key):
+        # The Shell menu can change the selection while the window stays open.
+        value = self.app.settings.get_string(key)
+        index = choices.index(value) if value in choices else 0
+        if row.get_selected() != index:
+            self._syncing = True
+            try:
+                row.set_selected(index)
+            finally:
+                self._syncing = False
 
     def _choose_fixed_mode(self, row, *_args):
         if not self._syncing:
@@ -1122,16 +1362,19 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
         self._fill_modes()
 
     def _add_rule(self, rule):
-        row = Gtk.Box(spacing=8)
-        pattern = Gtk.Entry(text=rule.get("pattern", ""), hexpand=True, placeholder_text=_("e.g. slack|discord"))
+        row = Adw.WrapBox(child_spacing=8, line_spacing=6)
+        pattern = Gtk.Entry(text=rule.get("pattern", ""), hexpand=True, width_chars=12,
+                            placeholder_text=_("e.g. slack|discord"))
         pattern.update_property([Gtk.AccessibleProperty.LABEL], [_("Window expression")])
         modes = modes_module.MODES
         choice = Gtk.DropDown.new_from_strings([modes_module.title(mode) for mode in modes])
         choice.set_selected(modes.index(rule["mode"]) if rule.get("mode") in modes else 0)
         choice.update_property([Gtk.AccessibleProperty.LABEL], [_("Mode")])
         row.append(pattern)
-        row.append(choice)
-        row.append(button("", lambda *_args: self._remove_rule(row), ("flat",), "user-trash-symbolic", _("Remove rule")))
+        controls = Gtk.Box(spacing=8)
+        controls.append(choice)
+        controls.append(button("", lambda *_args: self._remove_rule(row), ("flat",), "user-trash-symbolic", _("Remove rule")))
+        row.append(controls)
         self.rule_widgets.append((row, pattern, choice))
         self.rules_box.append(row)
 
@@ -1187,12 +1430,13 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
         return group
 
     def _fill_translation_languages(self):
-        self._syncing = True
         languages = self.app.settings.get_strv("translation-languages")
-        current = self.app.settings.get_string("translation-language")
-        self.language_choice.set_model(Gtk.StringList.new(languages))
-        self.language_choice.set_selected(languages.index(current) if current in languages else 0)
-        self._syncing = False
+        if languages != getattr(self, "_language_options", None):
+            self._language_options = languages
+            self._syncing = True
+            self.language_choice.set_model(Gtk.StringList.new(languages))
+            self._syncing = False
+        self._select_setting(self.language_choice, languages, "translation-language")
 
     def _save_languages(self, row):
         languages = list(dict.fromkeys(x.strip() for x in row.get_text().split(";") if x.strip()))
@@ -1402,8 +1646,7 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
         from .watcher import label as watcher_label
         app = self.app
         configured = getattr(app.provider, "configured", False)
-        self.banner.set_revealed(not configured)
-        self.setup_status.set_visible(not configured)
+        self._update_banner()
         if hasattr(self, "watcher_status"):
             status = getattr(getattr(app, "watcher", None), "status", "extension")
             self.watcher_status.set_subtitle(watcher_label(status))
@@ -1419,13 +1662,23 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
         busy = app.state in ("transcribing", "polishing")
         listening = app.state == "listening"
         paused = app.settings.get_boolean("paused")
-        self.status_title.set_text(_("Paused") if paused else _(STATE_TITLES[app.state]))
+        setup = not (configured or listening or busy)
+        self.setup_status.set_visible(setup)
+        self.setup_icon.set_visible(setup)
+        self.processing.set_visible(busy)
+        self.processing.set_spinning(busy)
+        self.status_title.set_text(_("Set up a speech service") if setup else
+                                   _("Paused") if paused and not (listening or busy) else _(STATE_TITLES[app.state]))
+        self.status_detail.set_visible(not setup)
+        self._select_setting(self.fixed_choice, self.fixed_options, "fixed-mode")
+        self._fill_translation_languages()
         fixed = app.settings.get_string("fixed-mode")
         mode = fixed if fixed != "auto" else app.mode
         detail = [modes_module.title(mode), _("automatic") if fixed == "auto" else _("fixed"),
                   langs.label(app.config["input_language"])]
         self.status_detail.set_text(" · ".join(detail))
-        self.record_button.set_sensitive(configured and not busy and not paused)
+        self.record_button.set_visible(not (setup or busy))
+        self.record_button.set_sensitive(listening or (configured and not busy and not paused))
         self.record_button.set_icon_name("media-playback-stop-symbolic" if listening else "audio-input-microphone-symbolic")
         tooltip = _("Finish dictation") if listening else _("Start dictation")
         self.record_button.set_tooltip_text(tooltip)
@@ -1433,6 +1686,7 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
         for css, on in (("suggested-action", not listening), ("destructive-action", listening)):
             self.record_button.add_css_class(css) if on else self.record_button.remove_css_class(css)
         self.cancel_button.set_visible(listening or busy)
+        self.score.listen(listening)
         self.level.set_visible(listening)
         if not listening:
             self.level.set_value(0)
@@ -1443,7 +1697,10 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
         self.error_banner.set_revealed(bool(app.last_error))
         dictate = app.settings.get_strv("toggle-shortcut")
         self.dictate_shortcut.set_accelerator(dictate[0] if dictate else "")
-        self.shortcut_button.set_visible(not dictate)
+        if dictate and not self.shortcut_button.get_icon_name():
+            self.shortcut_button.set_icon_name("document-edit-symbolic")
+        elif not dictate and self.shortcut_button.get_icon_name():
+            self.shortcut_button.set_label(_("Choose…"))
         for key, shortcut in getattr(self, "shortcut_labels", {}).items():
             values = app.settings.get_strv(key)
             shortcut.set_accelerator(values[0] if values else "")
@@ -1456,7 +1713,7 @@ class OrfeuScribeWindow(Adw.ApplicationWindow):
                 _("transcription {value}").format(value=seconds(row["stt"])),
                 _("revision {value}").format(value=seconds(row["polishing"])), row["model"]])))
             self.copy_last.set_sensitive(bool(History.final_text(row)))
-        if self.stack.get_visible_child_name() == "history" and not self.edit_drafts:
+        if self.stack.get_visible_child_name() == "history":
             self.refresh_history()
 
     def check_extension(self):
